@@ -37,11 +37,17 @@ class CreateSpmbWawancara extends CreateRecord
             ]);
         }
 
-        // Satu siswa satu baris nilai — nomor yang sama membuka yang sudah ada.
-        return SpmbWawancara::firstOrCreate(
+        // Satu siswa satu baris nilai — nomor yang sama membuka yang sudah ada,
+        // dan pengujinya disamakan dengan akun yang sedang login.
+        $baris = SpmbWawancara::firstOrCreate(
             ['registration_id' => $registrasi->id],
-            ['penilai' => auth()->user()?->name, 'tanggal' => now()->toDateString()],
+            ['tanggal' => now()->toDateString()],
         );
+
+        $baris->penilai = auth()->user()?->name;
+        $baris->save();
+
+        return $baris;
     }
 
     protected function getFormActions(): array

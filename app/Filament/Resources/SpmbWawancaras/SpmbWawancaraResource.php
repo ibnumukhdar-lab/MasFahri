@@ -66,6 +66,7 @@ class SpmbWawancaraResource extends Resource
                         $record->skor_wawancara,
                         'Nilai wawancara',
                         $record->registration->tahun_ajaran.' · '.($record->registration->minat_program ?: 'Reguler')
+                            .($record->penilai ? ' · Penguji: '.$record->penilai : '')
                     )
                     : new HtmlString(''))
                 ->visibleOn('edit'),
@@ -124,8 +125,10 @@ class SpmbWawancaraResource extends Resource
                     TextInput::make('penilai')
                         ->label('Nama penguji / pewawancara')
                         ->maxLength(120)
-                        ->default(fn () => auth()->user()?->name)
-                        ->placeholder('Nama guru penguji'),
+                        ->disabled()
+                        ->dehydrated(false)
+                        ->default(fn (?SpmbWawancara $record): ?string => $record?->penilai ?: auth()->user()?->name)
+                        ->helperText('Otomatis mengikuti akun yang sedang login.'),
 
                     Textarea::make('catatan')
                         ->label('Catatan (opsional)')

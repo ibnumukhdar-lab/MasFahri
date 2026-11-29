@@ -21,6 +21,14 @@ class CreateSpmbNilaiQuran extends CreateRecord
         return static::getResource()::getUrl('index');
     }
 
+    /** Nama penguji SELALU akun yang menyimpan. */
+    protected function mutateFormDataBeforeCreate(array $data): array
+    {
+        $data['penilai'] = auth()->user()?->name;
+
+        return $data;
+    }
+
     protected function getFormActions(): array
     {
         return [

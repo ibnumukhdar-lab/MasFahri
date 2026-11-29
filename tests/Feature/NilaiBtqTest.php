@@ -133,4 +133,39 @@ class NilaiBtqTest extends TestCase
             ->assertSee('Penguji')
             ->assertSee('Input nilai');
     }
+
+    public function test_nama_penguji_otomatis_mengikuti_akun_yang_menyimpan(): void
+    {
+        $this->actingAs($this->admin());
+        Filament::setCurrentPanel(Filament::getPanel('kelola'));
+
+        $reg = $this->pendaftar('SPMB-2027-0021');
+        $nilai = SpmbNilaiQuran::create(['registration_id' => $reg->id, 'penilai' => 'Nama Lama']);
+
+        Livewire::test(EditSpmbNilaiQuran::class, ['record' => $nilai->getKey()])
+            ->assertSee('Otomatis mengikuti akun')
+            ->fillForm(['baca_tajwid' => 80])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('Guru Penguji', $nilai->fresh()->penilai);
+
+        // Penguji lain menyimpan → namanya ikut berganti.
+        $lain = User::create([
+            'name' => 'Ustadz Penguji Kedua',
+            'email' => 'penguji2@uji.test',
+            'password' => 'rahasia123',
+            'peran' => 'panitia_spmb',
+            'aktif' => true,
+        ]);
+
+        $this->actingAs($lain);
+
+        Livewire::test(EditSpmbNilaiQuran::class, ['record' => $nilai->getKey()])
+            ->fillForm(['baca_tajwid' => 85])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('Ustadz Penguji Kedua', $nilai->fresh()->penilai);
+    }
 }

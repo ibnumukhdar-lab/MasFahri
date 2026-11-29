@@ -25,6 +25,14 @@ class EditSpmbNilaiQuran extends EditRecord
         return static::getResource()::getUrl('index');
     }
 
+    /** Nama penguji SELALU akun yang menyimpan, bukan isian manual. */
+    protected function mutateFormDataBeforeSave(array $data): array
+    {
+        $data['penilai'] = auth()->user()?->name;
+
+        return $data;
+    }
+
     protected function getFormActions(): array
     {
         return [

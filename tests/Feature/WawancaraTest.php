@@ -150,4 +150,36 @@ class WawancaraTest extends TestCase
             ->assertSee('Penguji')
             ->assertSee('Input wawancara');
     }
+
+    public function test_nama_penguji_otomatis_mengikuti_akun_yang_menyimpan(): void
+    {
+        $this->actingAs($this->admin());
+        Filament::setCurrentPanel(Filament::getPanel('kelola'));
+
+        $reg = $this->pendaftar('SPMB-2027-0022');
+        $wawancara = SpmbWawancara::create(['registration_id' => $reg->id, 'penilai' => 'Nama Lama']);
+
+        Livewire::test(EditSpmbWawancara::class, ['record' => $wawancara->getKey()])
+            ->assertSee('Otomatis mengikuti akun')
+            ->fillForm(['nilai_minat' => 75])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('Guru Penguji', $wawancara->fresh()->penilai);
+    }
+
+    public function test_halaman_create_menyimpan_nama_penguji_dari_akun(): void
+    {
+        $this->actingAs($this->admin());
+        Filament::setCurrentPanel(Filament::getPanel('kelola'));
+
+        $reg = $this->pendaftar('SPMB-2027-0023');
+
+        Livewire::test(CreateSpmbWawancara::class)
+            ->fillForm(['nomor_cari' => 'SPMB-2027-0023'])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('Guru Penguji', SpmbWawancara::where('registration_id', $reg->id)->value('penilai'));
+    }
 }
