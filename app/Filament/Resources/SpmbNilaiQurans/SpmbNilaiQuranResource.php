@@ -52,61 +52,30 @@ class SpmbNilaiQuranResource extends Resource
         ));
     }
 
-    /** Blok CSS halaman ini (input besar, kartu identitas). */
+    /** Blok CSS halaman ini (dari komponen bersama KartuPeserta). */
     private static function gaya(): Text
     {
-        return Text::make('gaya_nilai_btq')
-            ->content(new HtmlString(<<<'HTML'
-                <style>
-                .nbq-ident{border-radius:16px;padding:16px 18px;margin-bottom:2px;color:#fff;
-                  background:linear-gradient(135deg,#1b3455 0%,#1f3a5f 55%,#2b5288 100%);
-                  box-shadow:0 16px 30px -24px rgba(31,58,95,.75)}
-                .nbq-ident .nbq-k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.72;font-weight:700}
-                .nbq-ident .nbq-t{font-size:19px;font-weight:800;line-height:1.25;margin-top:2px}
-                .nbq-ident .nbq-n{font-size:13px;opacity:.86;margin-top:2px}
-                .nbq-chip{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.18);
-                  border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:700;margin:6px 6px 0 0}
-                .nbq-skor{display:inline-flex;align-items:center;gap:6px;background:#fdd100;color:#1f3a5f;
-                  border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800;margin:6px 6px 0 0}
-                .nbq-angka input{min-height:50px;font-size:18px;font-weight:800;text-align:center;
-                  border-radius:12px;padding:6px 8px;letter-spacing:.02em}
-                @media (max-width:640px){
-                  .nbq-ident{padding:14px;border-radius:14px}
-                  .nbq-ident .nbq-t{font-size:17px}
-                  .nbq-angka input{min-height:48px;font-size:17px}
-                }
-                </style>
-                HTML));
+        return Text::make('gaya_nilai_btq')->content(\App\Support\KartuPeserta::css());
     }
 
     private static function komponenForm(Schema $schema): array
     {
         return [
             Text::make('kartu_siswa')
-                ->content(function (?SpmbNilaiQuran $record): HtmlString {
-                    if (! $record?->registration) {
-                        return new HtmlString('');
-                    }
-
-                    $r = $record->registration;
-                    $skor = $record->skor_btq;
-
-                    $chip = fn (string $teks) => '<span class="nbq-chip">'.$teks.'</span>';
-
-                    return new HtmlString(
-                        '<div class="nbq-ident">'
-                        .'<div class="nbq-k">Nomor pendaftaran</div>'
-                        .'<div class="nbq-t">'.e($r->nomor).'</div>'
-                        .'<div class="nbq-n">'.e($r->nama_siswa).'</div>'
-                        .'<div>'
-                        .$chip('Baca: '.($record->skor_baca ?? '—'))
-                        .$chip('Tulis: '.($record->skor_tulis ?? '—'))
-                        .$chip('Sholat: '.($record->skor_sholat ?? '—'))
-                        .'</div>'
-                        .'<div><span class="nbq-skor">Nilai BTQ: '.($skor ?? '—').'</span></div>'
-                        .'</div>'
-                    );
-                })
+                ->content(fn (?SpmbNilaiQuran $record): HtmlString => $record?->registration
+                    ? \App\Support\KartuPeserta::kartu(
+                        (string) $record->registration->nomor,
+                        (string) $record->registration->nama_siswa,
+                        [
+                            'Baca' => $record->skor_baca,
+                            'Tulis' => $record->skor_tulis,
+                            'Sholat' => $record->skor_sholat,
+                        ],
+                        $record->skor_btq,
+                        'Nilai BTQ',
+                        $record->registration->tahun_ajaran.' · '.($record->registration->minat_program ?: 'Reguler')
+                    )
+                    : new HtmlString(''))
                 ->visibleOn('edit'),
 
             Select::make('registration_id')
@@ -125,13 +94,13 @@ class SpmbNilaiQuranResource extends Resource
                 ->schema([
                     TextInput::make('baca_tajwid')->label('Tajwid')
                         ->numeric()->minValue(0)->maxValue(100)->inputMode('numeric')
-                        ->extraAttributes(['class' => 'nbq-angka']),
+                        ->extraAttributes(['class' => 'kp-angka']),
                     TextInput::make('baca_makhraj')->label('Makhraj')
                         ->numeric()->minValue(0)->maxValue(100)->inputMode('numeric')
-                        ->extraAttributes(['class' => 'nbq-angka']),
+                        ->extraAttributes(['class' => 'kp-angka']),
                     TextInput::make('baca_kelancaran')->label('Kelancaran')
                         ->numeric()->minValue(0)->maxValue(100)->inputMode('numeric')
-                        ->extraAttributes(['class' => 'nbq-angka']),
+                        ->extraAttributes(['class' => 'kp-angka']),
                 ])
                 ->columns(['default' => 3])
                 ->columnSpanFull(),
@@ -140,10 +109,10 @@ class SpmbNilaiQuranResource extends Resource
                 ->schema([
                     TextInput::make('tulis_ketepatan')->label('Ketepatan huruf')
                         ->numeric()->minValue(0)->maxValue(100)->inputMode('numeric')
-                        ->extraAttributes(['class' => 'nbq-angka']),
+                        ->extraAttributes(['class' => 'kp-angka']),
                     TextInput::make('tulis_kerapian')->label('Kerapian tulisan')
                         ->numeric()->minValue(0)->maxValue(100)->inputMode('numeric')
-                        ->extraAttributes(['class' => 'nbq-angka']),
+                        ->extraAttributes(['class' => 'kp-angka']),
                 ])
                 ->columns(['default' => 2])
                 ->columnSpanFull(),
@@ -152,13 +121,13 @@ class SpmbNilaiQuranResource extends Resource
                 ->schema([
                     TextInput::make('sholat_bacaan')->label('Bacaan')
                         ->numeric()->minValue(0)->maxValue(100)->inputMode('numeric')
-                        ->extraAttributes(['class' => 'nbq-angka']),
+                        ->extraAttributes(['class' => 'kp-angka']),
                     TextInput::make('sholat_fiqih')->label('Fiqih')
                         ->numeric()->minValue(0)->maxValue(100)->inputMode('numeric')
-                        ->extraAttributes(['class' => 'nbq-angka']),
+                        ->extraAttributes(['class' => 'kp-angka']),
                     TextInput::make('sholat_gerakan')->label('Gerakan')
                         ->numeric()->minValue(0)->maxValue(100)->inputMode('numeric')
-                        ->extraAttributes(['class' => 'nbq-angka']),
+                        ->extraAttributes(['class' => 'kp-angka']),
                 ])
                 ->columns(['default' => 3])
                 ->columnSpanFull(),
