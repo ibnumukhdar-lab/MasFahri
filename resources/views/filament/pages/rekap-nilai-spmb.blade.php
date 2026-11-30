@@ -36,6 +36,8 @@
 .rp-badge.tes{background:#eef2f7;color:#41546b}
 .rp-badge.diterima{background:#e7f6ec;color:#166534}
 .rp-badge.ditolak{background:#fdecec;color:#991b1b}
+.rp-badge.baru{background:#eef4fb;color:#1f3a5f}
+.rp-badge.verifikasi{background:#fff8e8;color:#8a5a00}
 .rp-aksi{text-align:right;white-space:nowrap}
 .rp-btn{display:inline-block;padding:6px 10px;border-radius:8px;font-size:11.5px;font-weight:700;border:1px solid transparent;cursor:pointer;line-height:1.2;background:#fff}
 .rp-btn+.rp-btn{margin-left:4px}
@@ -106,8 +108,8 @@
 <div class="rp-kepala">
   <div>
     <p class="rp-sub">Nilai CBT terisi otomatis dari pengerjaan siswa. Nilai BTQ dinilai panitia atas tiga aspek:
-      <b>Baca Al-Qur'an</b>, <b>Tulis Arab</b>, dan <b>Praktek Sholat</b>. Keputusan diterima / tidak diterima
-      sepenuhnya wewenang panitia.</p>
+      <b>Baca Al-Qur'an</b>, <b>Tulis Arab</b>, dan <b>Praktek Sholat</b>. Pendaftar yang belum masuk tahap tes tetap tampil dengan nilai ditandai —.
+      Keputusan diterima / tidak diterima sepenuhnya wewenang panitia.</p>
   </div>
   <input class="rp-cari" type="search" wire:model.live.debounce.400ms="cari"
          placeholder="Cari nama / nomor pendaftaran…" autocomplete="off">
@@ -189,15 +191,15 @@
             <button type="button" class="rp-btn nilai" wire:click="bukaBtq({{ $r->id }})">
               {{ $b['btq'] === null ? 'Nilai BTQ' : 'Ubah BTQ' }}
             </button>
-            @if ($r->status !== 'diterima')
+            @if ($r->status === 'tes')
               <button type="button" class="rp-btn terima" wire:click="terima({{ $r->id }})"
                       wire:confirm="Terima {{ $r->nama_siswa }}? Status akan terlihat oleh siswa.">Terima</button>
             @endif
-            @if ($r->status !== 'ditolak')
+            @if ($r->status === 'tes')
               <button type="button" class="rp-btn tolak" wire:click="tolak({{ $r->id }})"
                       wire:confirm="Tandai {{ $r->nama_siswa }} tidak diterima?">Tolak</button>
             @endif
-            @if ($r->status !== 'tes')
+            @if (in_array($r->status, ['diterima', 'ditolak'], true))
               <button type="button" class="rp-btn batal" wire:click="batalkan({{ $r->id }})"
                       wire:confirm="Batalkan keputusan untuk {{ $r->nama_siswa }}?">Batalkan</button>
             @endif
@@ -251,15 +253,15 @@
         <button type="button" class="rp-btn nilai" wire:click="bukaBtq({{ $r->id }})">
           {{ $b['btq'] === null ? 'Nilai BTQ' : 'Ubah BTQ' }}
         </button>
-        @if ($r->status !== 'diterima')
+        @if ($r->status === 'tes')
           <button type="button" class="rp-btn terima" wire:click="terima({{ $r->id }})"
                   wire:confirm="Terima {{ $r->nama_siswa }}?">Terima</button>
         @endif
-        @if ($r->status !== 'ditolak')
+        @if ($r->status === 'tes')
           <button type="button" class="rp-btn tolak" wire:click="tolak({{ $r->id }})"
                   wire:confirm="Tandai {{ $r->nama_siswa }} tidak diterima?">Tolak</button>
         @endif
-        @if ($r->status !== 'tes')
+        @if (in_array($r->status, ['diterima', 'ditolak'], true))
           <button type="button" class="rp-btn batal" wire:click="batalkan({{ $r->id }})"
                   wire:confirm="Batalkan keputusan {{ $r->nama_siswa }}?">Batalkan</button>
         @endif

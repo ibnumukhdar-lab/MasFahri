@@ -173,7 +173,7 @@ class RekapNilaiSpmb extends Page
             ->orderBy('urutan')->orderBy('id')->get();
 
         $registrasi = Registration::query()
-            ->whereIn('status', ['tes', 'diterima', 'ditolak'])
+            ->whereIn('status', ['baru', 'verifikasi', 'tes', 'diterima', 'ditolak'])
             ->when(trim($this->cari) !== '', function ($q) {
                 $k = '%'.trim($this->cari).'%';
                 $q->where(fn ($w) => $w->where('nama_siswa', 'like', $k)
