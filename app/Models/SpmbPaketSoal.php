@@ -66,12 +66,12 @@ class SpmbPaketSoal extends Model
     }
 
     /**
-     * Apakah paket ini sedang dalam jendela jadwal & aktif — gerbang CBT.
+     * Paket boleh dikerjakan bila HARI INI adalah hari jadwalnya (bukan per jam).
      *
-     * Aturan (1 Des 2026): paket yang DITAUTKAN ke jadwal gelombang mengikuti
-     * jam jadwal itu; paket tanpa tautan WAJIB punya jendela sendiri. Paket yang
-     * tidak punya jadwal sama sekali dianggap BELUM dibuka (dulu justru selalu
-     * terbuka — tes muncul sebelum hari tes).
+     * Aturan 1 Des 2026 (arahan Fahri): akses tes terpaku pada HARI, bukan jam —
+     * jadi pada tanggal jadwal, paket sudah bisa dibuka sejak awal hari meskipun
+     * jam tesnya belum tiba. Paket yang tidak ditautkan ke jadwal wajib punya
+     * jendela sendiri; paket tanpa jadwal & tanpa jendela = tertutup.
      */
     public function dalamJadwal(): bool
     {
@@ -84,17 +84,11 @@ class SpmbPaketSoal extends Model
         if ($this->jadwal_tes_id) {
             $jadwal = $this->jadwalTes;
 
-            if (! $jadwal || ! $jadwal->aktif) {
+            if (! $jadwal || ! $jadwal->aktif || ! $jadwal->tanggal) {
                 return false;
             }
 
-            [$mulai, $selesai] = $jadwal->jendela();
-
-            if (! $mulai || ! $selesai) {
-                return false;
-            }
-
-            return $kini->betweenIncluded(\Illuminate\Support\Carbon::parse($mulai), \Illuminate\Support\Carbon::parse($selesai));
+            return $kini->toDateString() === $jadwal->tanggal->toDateString();
         }
 
         if (! $this->mulai_pada || ! $this->selesai_pada) {

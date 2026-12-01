@@ -391,13 +391,18 @@ class SpmbPendaftarController extends Controller
 
         $ujian = $registrasi->ujianSemua()->get()->keyBy('paket_id');
 
-        $semua = $paketWajib->map(function ($p) use ($ujian) {
+        // Hari tes terpaku pada TANGGAL (akses dibuka sejak awal hari), dan
+        // pendaftar yang diputuskan ikut tes berikutnya boleh mengerjakan pada
+        // tanggal jadwal susulannya.
+        $susulanHariIni = $registrasi->susulanHariIni();
+
+        $semua = $paketWajib->map(function ($p) use ($ujian, $susulanHariIni) {
             $u = $ujian[$p->id] ?? null;
 
             return [
                 'paket' => $p,
                 'ujian' => $u,
-                'terbuka' => $p->dalamJadwal(),
+                'terbuka' => $p->dalamJadwal() || $susulanHariIni,
                 'selesai' => $u !== null && $u->status === 'selesai',
                 'sedang' => $u !== null && $u->status === 'sedang',
             ];
@@ -450,6 +455,11 @@ class SpmbPendaftarController extends Controller
             'hariTes' => $hariTes,
             'akademikBerikut' => $akademikBerikut,
             'gelombangTes' => $gelombangTes,
+            'hariIniHariTes' => $registrasi->hariIniHariTes(),
+            'susulanHariIni' => $susulanHariIni,
+            'terlewat' => $registrasi->terlewatHariTes(),
+            'jadwalIkut' => $registrasi->jadwalIkut(),
+            'jadwalBerikut' => $registrasi->jadwalTesBerikut(),
             'jadwalHariIni' => $gelombangTes?->jadwalPerHari() ?? collect(),
             'btqDinilai' => $btq && $btq->lengkap,
         ]);
@@ -482,8 +492,10 @@ class SpmbPendaftarController extends Controller
         if (! $paket) {
             return back()->withErrors(['kode' => 'Paket tes tidak ditemukan atau sudah ditutup panitia.']);
         }
-        if (! $paket->dalamJadwal()) {
-            return back()->withErrors(['kode' => 'Paket "'.$paket->judul.'" belum dibuka. Jadwal: '.$paket->jadwal.'.']);
+        $susulan = $registrasi->susulanHariIni();
+
+        if (! $paket->dalamJadwal() && ! $susulan) {
+            return back()->withErrors(['kode' => 'Paket "'.$paket->judul.'" hanya bisa dikerjakan pada hari tesnya ('.$paket->jadwal.').']);
         }
         // Paket harus milik jadwal GELOMBANG pendaftar ini (bukan gelombang lain).
         if (! \App\Models\SpmbPaketSoal::untukPendaftar($registrasi)->contains('id', $paket->id)) {

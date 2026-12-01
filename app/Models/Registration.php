@@ -5,7 +5,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Registration extends Model
 {
-    protected $fillable = ['nomor', 'kode_tes', 'tahun_ajaran', 'gelombang_id', 'nama_wali', 'nama_siswa', 'jenis_kelamin', 'sekolah_asal', 'minat_program', 'whatsapp', 'email', 'catatan', 'status', 'ip', 'pesan_admin', 'bukti_transfer'];
+    protected $fillable = ['nomor', 'kode_tes', 'tahun_ajaran', 'gelombang_id', 'nama_wali', 'nama_siswa', 'jenis_kelamin', 'sekolah_asal', 'minat_program', 'whatsapp', 'email', 'catatan', 'status', 'ip', 'pesan_admin', 'bukti_transfer',
+        'keputusan_terlewat', 'tes_ikut_jadwal_id', 'keputusan_pada', 'keputusan_oleh'];
 
     /**
      * Cari pendaftar dari nomor registrasi yang diketik petugas.
@@ -36,6 +37,12 @@ class Registration extends Model
     {
         return $this->belongsTo(SpmbGelombang::class, 'gelombang_id');
     }
+    /** Keputusan panitia untuk yang terlewat hari tes. */
+    public const KEPUTUSAN_TERLEWAT = [
+        'ikut_berikutnya' => 'Ikutkan ke tes berikutnya',
+        'tidak_diikutkan' => 'Tidak diikutkan',
+    ];
+
     public const STATUS = ['baru' => 'Belum terverifikasi', 'dihubungi' => 'Sudah dihubungi', 'lengkapi_formulir' => 'Lengkapi formulir', 'tes' => 'Tahap tes', 'diterima' => 'Diterima', 'ditolak' => 'Tidak diterima'];
 
     /** URL bukti transfer (disk media, folder spmb-bukti). */
@@ -135,5 +142,160 @@ class Registration extends Model
             $urut++;
         } while ($ada);
         return $nomor;
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'keputusan_pada' => 'datetime',
+        ];
+    }
+
+    /** Gelombang efektif: kolom gelombang, atau gelombang yang berjalan/berikutnya. */
+    public function gelombangEfektif(): ?\App\Models\SpmbGelombang
+    {
+        return $this->gelombang
+            ?? \App\Models\SpmbGelombang::berjalan($this->tahun_ajaran)
+            ?? \App\Models\SpmbGelombang::berikutnya($this->tahun_ajaran);
+    }
+
+    /** @var array<int, \Illuminate\Support\Collection> cache jadwal per gelombang (hindari N+1). */
+    protected static array $cacheJadwal = [];
+
+    /** Buang cache jadwal (dipanggil saat jadwal tes berubah / saat pengujian). */
+    public static function lupakanCacheJadwal(): void
+    {
+        self::$cacheJadwal = [];
+    }
+
+    /** Semua jadwal tes aktif milik gelombang efektif, urut tanggal & jam. */
+    public function jadwalGelombang(): \Illuminate\Support\Collection
+    {
+        $gelombang = $this->gelombangEfektif();
+
+        if (! $gelombang) {
+            return collect();
+        }
+
+        return self::$cacheJadwal[$gelombang->id] ??= \App\Models\SpmbJadwalTes::query()
+            ->where('gelombang_id', $gelombang->id)
+            ->where('aktif', true)
+            ->orderBy('tanggal')->orderBy('jam_mulai')
+            ->get();
+    }
+
+    /** Hari-hari tes akademik gelombang efektif: ['Y-m-d' => jadwal pertama hari itu]. */
+    public function hariTesAkademik(): \Illuminate\Support\Collection
+    {
+        return $this->jadwalGelombang()
+            ->where('jenis', 'akademik')
+            ->filter(fn ($j) => (bool) $j->tanggal)
+            ->keyBy(fn ($j) => $j->tanggal->toDateString())
+            ->sortKeys();
+    }
+
+    /** Jadwal tes akademik berikutnya (tanggal >= hari ini). */
+    public function jadwalTesBerikut(): ?\App\Models\SpmbJadwalTes
+    {
+        $hariIni = now()->toDateString();
+
+        return $this->hariTesAkademik()
+            ->first(fn ($j, $tanggal) => $tanggal >= $hariIni);
+    }
+
+    /** Jadwal hari tes yang dipilih panitia bila pendaftar diikutkan ke tes berikutnya. */
+    public function jadwalIkut(): ?\App\Models\SpmbJadwalTes
+    {
+        return $this->tes_ikut_jadwal_id
+            ? \App\Models\SpmbJadwalTes::find($this->tes_ikut_jadwal_id)
+            : null;
+    }
+
+    /** Paket wajib untuk gelombangnya sudah tuntas semua? */
+    public function tuntasTesGelombang(): bool
+    {
+        $paketIds = \App\Models\SpmbPaketSoal::untukPendaftar($this)->pluck('id');
+
+        if ($paketIds->isEmpty()) {
+            return false;
+        }
+
+        $selesai = $this->ujianSemua()->where('status', 'selesai')->pluck('paket_id');
+
+        return $paketIds->diff($selesai)->isEmpty();
+    }
+
+    /** Hari tes akademik terakhir yang sudah LEWAT padahal paketnya belum tuntas. */
+    public function terlewatHariTes(): ?\App\Models\SpmbJadwalTes
+    {
+        $hariIni = now()->toDateString();
+
+        $lewat = $this->hariTesAkademik()
+            ->filter(fn ($j, $tanggal) => $tanggal < $hariIni)
+            ->last();
+
+        if (! $lewat || $this->tuntasTesGelombang()) {
+            return null;
+        }
+
+        return $lewat;
+    }
+
+    /** Menunggu keputusan panitia (terlewat & belum diputuskan). */
+    public function menungguKeputusanTes(): bool
+    {
+        return $this->terlewatHariTes() !== null && ! $this->keputusan_terlewat;
+    }
+
+    /** Hari ini (tanggal) adalah hari tes gelombangnya? */
+    public function hariIniHariTes(): bool
+    {
+        return $this->hariTesAkademik()->has(now()->toDateString());
+    }
+
+    /** Hari ini adalah HARI TES SUSULAN yang ditetapkan panitia untuk pendaftar ini. */
+    public function susulanHariIni(): bool
+    {
+        $ikut = $this->jadwalIkut();
+
+        return $this->keputusan_terlewat === 'ikut_berikutnya'
+            && $ikut
+            && $ikut->tanggal?->toDateString() === now()->toDateString();
+    }
+
+    /** Pendaftar boleh mengerjakan tes hari ini — hari tes biasa atau hari tes susulan. */
+    public function bolehTesHariIni(): bool
+    {
+        return $this->hariIniHariTes() || $this->susulanHariIni();
+    }
+
+    /** Label ringkas status tes untuk tabel/kartu. */
+    public function getStatusTesAttribute(): string
+    {
+        $terlewat = $this->terlewatHariTes();
+
+        if ($terlewat) {
+            if ($this->keputusan_terlewat === 'ikut_berikutnya') {
+                $ikut = $this->jadwalIkut();
+
+                return 'Tes susulan'.($ikut?->tanggal ? ' · '.$ikut->tanggal->locale('id')->translatedFormat('j M Y') : '');
+            }
+
+            if ($this->keputusan_terlewat === 'tidak_diikutkan') {
+                return 'Tidak diikutkan';
+            }
+
+            return 'Terlewat · perlu keputusan';
+        }
+
+        if ($this->tuntasTesGelombang()) {
+            return 'Tes akademik selesai';
+        }
+
+        if ($this->hariIniHariTes()) {
+            return 'Hari tes hari ini';
+        }
+
+        return 'Belum hari tes';
     }
 }

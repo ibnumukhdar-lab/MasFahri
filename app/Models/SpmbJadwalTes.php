@@ -32,6 +32,14 @@ class SpmbJadwalTes extends Model
         'urut' => 'integer',
     ];
 
+    protected static function booted(): void
+    {
+        $bersihkan = fn () => \App\Models\Registration::lupakanCacheJadwal();
+
+        static::saved($bersihkan);
+        static::deleted($bersihkan);
+    }
+
     public function gelombang(): BelongsTo
     {
         return $this->belongsTo(SpmbGelombang::class, 'gelombang_id');

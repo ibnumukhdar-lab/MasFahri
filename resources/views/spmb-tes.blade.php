@@ -46,7 +46,50 @@
       @endif
     </div>
 
-    {{-- ================= 1. TES AKADEMIK ================= --}}
+    {{-- ===== Status hari tes (terpaku pada TANGGAL, bukan jam) ===== --}}
+    @if ($susulanHariIni)
+      <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 mb-4 text-[12.5px] text-amber-900">
+        <p class="font-bold mb-0.5">Hari tes susulan Anda.</p>
+        <p>Panitia mengikutkan Anda pada tes hari ini{{ $jadwalIkut ? ' ('.$jadwalIkut->nama.')' : '' }}.
+          Paket di bawah sudah bisa dikerjakan sekarang — kerjakan sampai selesai.</p>
+      </div>
+    @elseif ($hariIniHariTes)
+      <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 mb-4 text-[12.5px] text-emerald-800">
+        <p class="font-bold mb-0.5">Hari tes hari ini.</p>
+        <p>Paket di bawah sudah bisa dikerjakan sekarang — tidak perlu menunggu jam {{ $jadwalHariIni->get(now()->toDateString())?->first(fn ($j) => $j->jenis === 'akademik')?->jamLabel() ?? '' }}.
+          Kerjakan sampai selesai hari ini.</p>
+      </div>
+    @elseif ($terlewat)
+      @if ($registrasi->keputusan_terlewat === 'ikut_berikutnya')
+        <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 mb-4 text-[12.5px] text-amber-900">
+          <p class="font-bold mb-0.5">Anda belum mengerjakan tes pada {{ $terlewat->tanggal?->locale('id')->translatedFormat('l, j F Y') }}.</p>
+          <p>Panitia menjadwalkan Anda mengikuti <b>tes susulan</b>{{ $jadwalIkut ? ' pada '.$jadwalIkut->waktu_label : '' }}.
+            Paket tes terbuka otomatis pada tanggal tersebut.</p>
+        </div>
+      @elseif ($registrasi->keputusan_terlewat === 'tidak_diikutkan')
+        <div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 mb-4 text-[12.5px] text-slate-700">
+          <p class="font-bold mb-0.5">Keputusan panitia: tidak diikutkan pada tahap tes.</p>
+          <p>Anda terlewat hari tes {{ $terlewat->tanggal?->locale('id')->translatedFormat('j F Y') }}.
+            Silakan hubungi panitia SPMB bila ada hal yang perlu disampaikan.</p>
+        </div>
+      @else
+        <div class="bg-rose-50 border border-rose-200 rounded-xl px-4 py-3 mb-4 text-[12.5px] text-rose-800">
+          <p class="font-bold mb-0.5">Anda terlewat hari tes {{ $terlewat->tanggal?->locale('id')->translatedFormat('l, j F Y') }}.</p>
+          <p>Panitia sedang meninjau dan akan memutuskan apakah Anda diikutkan pada tes berikutnya.
+            @if ($jadwalBerikut)
+              Jadwal tes berikutnya: <b>{{ $jadwalBerikut->waktu_label }}</b>.
+            @endif
+          </p>
+        </div>
+      @endif
+    @elseif ($jadwalBerikut)
+      <div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 mb-4 text-[12.5px] text-slate-700">
+        <b>Jadwal tes berikutnya: {{ $jadwalBerikut->waktu_label }}.</b>
+        Paket dan kode tes muncul otomatis pada hari itu — tidak bisa dikerjakan lebih awal.
+      </div>
+    @endif
+
+
     <div class="flex items-center gap-2.5 mb-3">
       <span class="w-7 h-7 rounded-full bg-navy text-white text-[12px] font-bold flex items-center justify-center shrink-0">1</span>
       <div>
