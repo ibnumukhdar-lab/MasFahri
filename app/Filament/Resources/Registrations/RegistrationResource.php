@@ -85,6 +85,14 @@ class RegistrationResource extends Resource
         return [
             'index' => ListRegistrations::route('/'),
             'view' => ViewRegistration::route('/{record}'),
+            'edit' => \App\Filament\Resources\Registrations\Pages\EditRegistration::route('/{record}/edit'),
+            'kelengkapan' => \App\Filament\Resources\Registrations\Pages\KelengkapanRegistration::route('/{record}/kelengkapan'),
         ];
+    }
+
+    /** Gelombang + formulir ikut dimuat supaya kolom kelengkapan tidak N+1. */
+    public static function getEloquentQuery(): \Illuminate\Database\Eloquent\Builder
+    {
+        return parent::getEloquentQuery()->with(['gelombang', 'formulir']);
     }
 }

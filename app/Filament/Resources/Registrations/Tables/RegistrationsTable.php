@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Registrations\Tables;
 
+use App\Filament\Resources\Registrations\RegistrationResource;
 use App\Filament\Resources\Registrations\Schemas\RegistrationForm;
 use App\Filament\Resources\Registrations\Schemas\RegistrationInfolist;
 use App\Models\Registration;
@@ -63,6 +64,34 @@ class RegistrationsTable
                     ->formatStateUsing(fn (?string $state): string => Registration::STATUS[$state] ?? (string) $state)
                     ->color(fn (?string $state): string => RegistrationInfolist::warnaStatus($state)),
 
+                TextColumn::make('kelengkapan')
+                    ->label('Kelengkapan formulir')
+                    ->badge()
+                    ->state(function (Registration $record): ?string {
+                        $sudahTahapFormulir = in_array($record->status, ['lengkapi_formulir', 'tes', 'diterima', 'ditolak'], true);
+
+                        if (! $record->formulir && ! $sudahTahapFormulir) {
+                            return null;
+                        }
+
+                        $k = \App\Support\KelengkapanFormulir::ringkas($record->formulir);
+
+                        if (! $record->formulir) {
+                            return '0/'.$k['total'].' · 0%';
+                        }
+
+                        return $k['isi'].'/'.$k['total'].' · '.$k['persen'].'%';
+                    })
+                    ->color(function (?string $state): string {
+                        preg_match('/(\d+)%/', (string) $state, $m);
+                        $persen = (int) ($m[1] ?? 0);
+
+                        return $persen >= 100 ? 'success' : ($persen >= 50 ? 'warning' : 'danger');
+                    })
+                    ->tooltip('Klik untuk memeriksa isian mana yang masih kosong')
+                    ->url(fn (Registration $record): string => RegistrationResource::getUrl('kelengkapan', ['record' => $record]))
+                    ->toggleable(),
+
                 TextColumn::make('created_at')
                     ->label('Masuk')
                     ->dateTime('d M Y H:i')
@@ -87,6 +116,12 @@ class RegistrationsTable
                     ->label('Lihat'),
 
                 ActionGroup::make([
+                    \App\Filament\Resources\Registrations\Actions\AksiPendaftaran::kirimWa(),
+
+                    \App\Filament\Resources\Registrations\Actions\AksiPendaftaran::editData(),
+
+                    \App\Filament\Resources\Registrations\Actions\AksiPendaftaran::kelengkapan(),
+
                     Action::make('ubah_status')
                         ->label('Ubah status & pesan')
                         ->icon('heroicon-o-arrow-path-rounded-square')

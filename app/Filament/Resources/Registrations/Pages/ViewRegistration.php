@@ -14,6 +14,12 @@ class ViewRegistration extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
+            \App\Filament\Resources\Registrations\Actions\AksiPendaftaran::kirimWa(),
+
+            \App\Filament\Resources\Registrations\Actions\AksiPendaftaran::editData(),
+
+            \App\Filament\Resources\Registrations\Actions\AksiPendaftaran::kelengkapan(),
+
             Action::make('verifikasi_bayar')
                 ->label('Verifikasi pembayaran formulir')
                 ->icon('heroicon-o-banknotes')
