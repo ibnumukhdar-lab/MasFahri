@@ -195,6 +195,32 @@ class SpmbTesJadwalTest extends TestCase
     }
 
     /** @test */
+    public function pendaftar_tanpa_gelombang_memakai_gelombang_berjalan(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-01 09:00:00'));
+
+        $gel = $this->gelombang();          // 1 Des 2026 – 28 Feb 2027 = sedang berjalan
+        $this->jadwal($gel, '2026-12-14');
+
+        // Paket manual (tanpa tautan jadwal) yang jendelanya kebetulan terbuka.
+        $this->paket(null, [
+            'judul' => 'Paket Manual Lama',
+            'mulai_pada' => '2026-11-26 12:00:00',
+            'selesai_pada' => '2027-01-26 12:00:00',
+            'tanggal_tes' => '2026-11-27',
+        ]);
+
+        $r = $this->pendaftar($gel);
+        $r->update(['gelombang_id' => null]);   // data lama: belum punya gelombang
+
+        $this->withSession(['spmb_pendaftar_id' => $r->id])
+            ->get('/spmb/tes')
+            ->assertOk()
+            ->assertSee('Belum ada paket tes untuk gelombang Anda')
+            ->assertDontSee('Paket Manual Lama');
+    }
+
+    /** @test */
     public function mulai_tes_diterima_saat_jadwal_terbuka(): void
     {
         $this->travelTo(Carbon::parse('2026-12-14 08:30:00'));

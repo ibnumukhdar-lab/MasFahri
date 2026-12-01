@@ -105,6 +105,17 @@ class SpmbPaketSoal extends Model
     }
 
     /**
+     * Gelombang pendaftar; bila kolomnya kosong (data lama), pakai gelombang
+     * yang sedang/akan berjalan pada tahun ajarannya supaya tes TETAP terikat jadwal.
+     */
+    public static function gelombangPendaftar(\App\Models\Registration $r): ?SpmbGelombang
+    {
+        return $r->gelombang
+            ?? SpmbGelombang::berjalan($r->tahun_ajaran)
+            ?? SpmbGelombang::berikutnya($r->tahun_ajaran);
+    }
+
+    /**
      * Paket wajib yang relevan bagi seorang pendaftar, mengikuti GELOMBANG-nya:
      * hanya paket yang tertaut ke jadwal tes gelombang itu. Bila gelombang belum
      * punya jadwal, dipakai paket manual (tanpa tautan) sebagai cadangan.
@@ -113,7 +124,7 @@ class SpmbPaketSoal extends Model
      */
     public static function untukPendaftar(\App\Models\Registration $r): \Illuminate\Support\Collection
     {
-        $gelombang = $r->gelombang;
+        $gelombang = self::gelombangPendaftar($r);
 
         $jadwalIds = $gelombang
             ? SpmbJadwalTes::query()->where('gelombang_id', $gelombang->id)->where('aktif', true)->pluck('id')
@@ -135,7 +146,7 @@ class SpmbPaketSoal extends Model
      */
     public static function jadwalAkademik(\App\Models\Registration $r): \Illuminate\Support\Collection
     {
-        $gelombang = $r->gelombang;
+        $gelombang = self::gelombangPendaftar($r);
 
         if (! $gelombang) {
             return collect();

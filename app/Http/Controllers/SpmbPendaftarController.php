@@ -413,6 +413,9 @@ class SpmbPendaftarController extends Controller
         $selesai = $semua->where('selesai', true)->count();
         $skor = $semua->where('selesai', true)->map(fn ($d) => (int) $d['ujian']->skor)->values();
 
+        // Gelombang efektif (data lama bisa kosong → pakai gelombang berjalan).
+        $gelombangTes = \App\Models\SpmbPaketSoal::gelombangPendaftar($registrasi);
+
         // Info jadwal: kapan tes akademik dibuka (untuk keadaan "belum waktunya").
         $jadwalAkademik = \App\Models\SpmbPaketSoal::jadwalAkademik($registrasi);
         $akademikBerikut = $jadwalAkademik->first(fn ($j) => $j->tanggal && $j->tanggal->toDateString() >= now()->toDateString())
@@ -446,7 +449,8 @@ class SpmbPendaftarController extends Controller
             'adaPaketTerdaftar' => $jumlah > 0,
             'hariTes' => $hariTes,
             'akademikBerikut' => $akademikBerikut,
-            'jadwalHariIni' => $registrasi->gelombang?->jadwalPerHari() ?? collect(),
+            'gelombangTes' => $gelombangTes,
+            'jadwalHariIni' => $gelombangTes?->jadwalPerHari() ?? collect(),
             'btqDinilai' => $btq && $btq->lengkap,
         ]);
     }
