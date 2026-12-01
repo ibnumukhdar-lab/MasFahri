@@ -57,7 +57,44 @@
 
     @if ($jumlahPaket === 0)
       <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3.5 text-[13px] text-amber-800 mb-4">
-        Belum ada paket tes yang dibuka panitia. Coba lagi sesuai jadwal di kartu tes.
+        <p class="font-bold mb-1">Belum ada paket tes untuk gelombang Anda.</p>
+        <p>
+          @if ($akademikBerikut)
+            Jadwal Tes Akademik: <b>{{ $akademikBerikut->waktu_label }}</b>.
+          @endif
+          Paket soal disiapkan panitia mendekati hari tes — halaman ini terisi otomatis.
+        </p>
+      </div>
+    @elseif (! $adaPaketAktif)
+      <div class="kartu p-5 mb-4" style="background:#fffbe8;border-color:#f2e3ac">
+        <p class="text-[10.5px] font-bold uppercase tracking-[.14em]" style="color:#8a5a00">Belum waktunya tes</p>
+        <p class="font-extrabold text-navy text-[16px] mt-1 mb-1.5">
+          @if ($akademikBerikut)
+            Tes Akademik dibuka {{ $akademikBerikut->waktu_label }}
+          @else
+            Jadwal Tes Akademik belum ditetapkan panitia
+          @endif
+        </p>
+        <p class="text-[12.5px] text-slate-600 leading-relaxed">
+          Paket soal dan kolom kode tes baru muncul di halaman ini <b>saat jadwal tes dibuka</b>, jadi tidak bisa dikerjakan lebih awal.
+          Datang lagi pada hari tes dengan membawa kartu tes.
+        </p>
+
+        @if ($jadwalHariIni->isNotEmpty())
+          <div class="mt-3 pt-3" style="border-top:1px dashed #e7d8a2">
+            <p class="text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1.5">Tahapan pada hari tes</p>
+            @foreach ($jadwalHariIni as $tanggalHari => $tahapan)
+              <p class="text-[12.5px] font-semibold text-navy">
+                {{ $tahapan->first()?->tanggal?->locale('id')->translatedFormat('l, j F Y') }}
+              </p>
+              <ul class="list-disc pl-5 text-[12.5px] text-slate-600 mb-1">
+                @foreach ($tahapan as $tahap)
+                  <li>{{ $tahap->jamLabel() ? $tahap->jamLabel().' · ' : '' }}{{ $tahap->nama }}</li>
+                @endforeach
+              </ul>
+            @endforeach
+          </div>
+        @endif
       </div>
     @endif
 

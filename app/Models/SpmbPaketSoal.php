@@ -65,28 +65,102 @@ class SpmbPaketSoal extends Model
         return static::tersedia()->first();
     }
 
-    /** Apakah paket ini sedang dalam jendela jadwal & aktif — dipakai untuk gerbang CBT. */
+    /**
+     * Apakah paket ini sedang dalam jendela jadwal & aktif — gerbang CBT.
+     *
+     * Aturan (1 Des 2026): paket yang DITAUTKAN ke jadwal gelombang mengikuti
+     * jam jadwal itu; paket tanpa tautan WAJIB punya jendela sendiri. Paket yang
+     * tidak punya jadwal sama sekali dianggap BELUM dibuka (dulu justru selalu
+     * terbuka — tes muncul sebelum hari tes).
+     */
     public function dalamJadwal(): bool
     {
+        if (! $this->aktif) {
+            return false;
+        }
+
         $kini = now();
 
-        return (bool) $this->aktif
-            && ($this->mulai_pada === null || $this->mulai_pada <= $kini)
-            && ($this->selesai_pada === null || $this->selesai_pada >= $kini);
+        if ($this->jadwal_tes_id) {
+            $jadwal = $this->jadwalTes;
+
+            if (! $jadwal || ! $jadwal->aktif) {
+                return false;
+            }
+
+            [$mulai, $selesai] = $jadwal->jendela();
+
+            if (! $mulai || ! $selesai) {
+                return false;
+            }
+
+            return $kini->betweenIncluded(\Illuminate\Support\Carbon::parse($mulai), \Illuminate\Support\Carbon::parse($selesai));
+        }
+
+        if (! $this->mulai_pada || ! $this->selesai_pada) {
+            return false;
+        }
+
+        return $this->mulai_pada <= $kini && $this->selesai_pada >= $kini;
+    }
+
+    /**
+     * Paket wajib yang relevan bagi seorang pendaftar, mengikuti GELOMBANG-nya:
+     * hanya paket yang tertaut ke jadwal tes gelombang itu. Bila gelombang belum
+     * punya jadwal, dipakai paket manual (tanpa tautan) sebagai cadangan.
+     *
+     * @return \Illuminate\Support\Collection<int, self>
+     */
+    public static function untukPendaftar(\App\Models\Registration $r): \Illuminate\Support\Collection
+    {
+        $gelombang = $r->gelombang;
+
+        $jadwalIds = $gelombang
+            ? SpmbJadwalTes::query()->where('gelombang_id', $gelombang->id)->where('aktif', true)->pluck('id')
+            : collect();
+
+        $q = static::query()->where('aktif', true)->where('wajib', true);
+
+        if ($jadwalIds->isNotEmpty()) {
+            $q->whereIn('jadwal_tes_id', $jadwalIds);
+        } else {
+            $q->whereNull('jadwal_tes_id');
+        }
+
+        return $q->with('jadwalTes')->orderBy('urutan')->orderBy('id')->get();
+    }
+
+    /**
+     * Jadwal tes akademik gelombang pendaftar (untuk label "belum waktunya").
+     */
+    public static function jadwalAkademik(\App\Models\Registration $r): \Illuminate\Support\Collection
+    {
+        $gelombang = $r->gelombang;
+
+        if (! $gelombang) {
+            return collect();
+        }
+
+        return SpmbJadwalTes::query()
+            ->where('gelombang_id', $gelombang->id)
+            ->where('aktif', true)
+            ->where('jenis', 'akademik')
+            ->orderBy('tanggal')
+            ->orderBy('jam_mulai')
+            ->get();
     }
 
     /** Semua paket yang bisa dikerjakan sekarang (satu hari bisa beberapa mata pelajaran). */
     public static function tersedia(): \Illuminate\Support\Collection
     {
-        $kini = now();
-
         return static::query()
             ->where('aktif', true)
-            ->where(fn ($q) => $q->whereNull('mulai_pada')->orWhere('mulai_pada', '<=', $kini))
-            ->where(fn ($q) => $q->whereNull('selesai_pada')->orWhere('selesai_pada', '>=', $kini))
             ->orderBy('urutan')
             ->orderBy('id')
-            ->get();
+            ->with('jadwalTes')
+            ->get()
+            ->filter(fn (self $paket): bool => $paket->dalamJadwal())
+            ->values();
     }
 
     public function getJadwalAttribute(): string

@@ -371,7 +371,7 @@ class SpmbPendaftarController extends Controller
             'paketList' => \App\Models\SpmbPaketSoal::query()
                 ->where('aktif', true)->where('wajib', true)
                 ->orderBy('urutan')->orderBy('id')->get(),
-            'paket' => \App\Models\SpmbPaketSoal::terbuka(),
+            'paket' => \App\Models\SpmbPaketSoal::untukPendaftar($registrasi)->first(fn ($p) => $p->dalamJadwal()),
         ]);
     }
 
@@ -386,15 +386,12 @@ class SpmbPendaftarController extends Controller
             return redirect()->route('spmb.pendaftar.masuk');
         }
 
-        $paketWajib = \App\Models\SpmbPaketSoal::query()
-            ->where('aktif', true)
-            ->where('wajib', true)
-            ->orderBy('urutan')->orderBy('id')
-            ->get();
+        // Paket mengikuti GELOMBANG pendaftar (tautan ke jadwal tes gelombangnya).
+        $paketWajib = \App\Models\SpmbPaketSoal::untukPendaftar($registrasi);
 
         $ujian = $registrasi->ujianSemua()->get()->keyBy('paket_id');
 
-        $daftar = $paketWajib->map(function ($p) use ($ujian) {
+        $semua = $paketWajib->map(function ($p) use ($ujian) {
             $u = $ujian[$p->id] ?? null;
 
             return [
@@ -406,14 +403,30 @@ class SpmbPendaftarController extends Controller
             ];
         });
 
-        $jumlah = $daftar->count();
-        $selesai = $daftar->where('selesai', true)->count();
-        $skor = $daftar->where('selesai', true)->map(fn ($d) => (int) $d['ujian']->skor)->values();
+        // Hanya paket yang SUDAH waktunya (atau yang sudah/pernah dikerjakan) yang
+        // ditampilkan — paket yang jadwalnya belum tiba tidak muncul sama sekali.
+        $daftar = $semua
+            ->filter(fn (array $d): bool => $d['terbuka'] || $d['ujian'] !== null)
+            ->values();
+
+        $jumlah = $semua->count();
+        $selesai = $semua->where('selesai', true)->count();
+        $skor = $semua->where('selesai', true)->map(fn ($d) => (int) $d['ujian']->skor)->values();
+
+        // Info jadwal: kapan tes akademik dibuka (untuk keadaan "belum waktunya").
+        $jadwalAkademik = \App\Models\SpmbPaketSoal::jadwalAkademik($registrasi);
+        $akademikBerikut = $jadwalAkademik->first(fn ($j) => $j->tanggal && $j->tanggal->toDateString() >= now()->toDateString())
+            ?? $jadwalAkademik->last();
 
         // Label hari tes: pakai tanggal_tes, bila kosong ambil tanggal mulai jadwal.
         $tanggal = $paketWajib
-            ->map(fn ($p) => ($p->tanggal_tes ?? $p->mulai_pada)?->translatedFormat('l, j F Y'))
+            ->map(fn ($p) => ($p->tanggal_tes ?? $p->mulai_pada ?? $p->jadwalTes?->tanggal)?->translatedFormat('l, j F Y'))
             ->filter()->unique()->values();
+
+        if ($tanggal->isEmpty() && $jadwalAkademik->isNotEmpty()) {
+            $tanggal = $jadwalAkademik->map(fn ($j) => $j->tanggal?->translatedFormat('l, j F Y'))->filter()->unique()->values();
+        }
+
         $hariTes = match (true) {
             $tanggal->count() === 1 => $tanggal->first(),
             $tanggal->count() > 1 => $tanggal->first().' – '.$tanggal->last(),
@@ -429,8 +442,11 @@ class SpmbPendaftarController extends Controller
             'selesaiPaket' => $selesai,
             'tuntas' => $jumlah > 0 && $selesai === $jumlah,
             'rataRata' => $skor->count() ? (int) round($skor->avg()) : null,
-            'adaPaketAktif' => $jumlah > 0,
+            'adaPaketAktif' => $semua->contains('terbuka', true),
+            'adaPaketTerdaftar' => $jumlah > 0,
             'hariTes' => $hariTes,
+            'akademikBerikut' => $akademikBerikut,
+            'jadwalHariIni' => $registrasi->gelombang?->jadwalPerHari() ?? collect(),
             'btqDinilai' => $btq && $btq->lengkap,
         ]);
     }
@@ -464,6 +480,10 @@ class SpmbPendaftarController extends Controller
         }
         if (! $paket->dalamJadwal()) {
             return back()->withErrors(['kode' => 'Paket "'.$paket->judul.'" belum dibuka. Jadwal: '.$paket->jadwal.'.']);
+        }
+        // Paket harus milik jadwal GELOMBANG pendaftar ini (bukan gelombang lain).
+        if (! \App\Models\SpmbPaketSoal::untukPendaftar($registrasi)->contains('id', $paket->id)) {
+            return back()->withErrors(['kode' => 'Paket "'.$paket->judul.'" bukan bagian jadwal tes gelombang Anda.']);
         }
         if ($paket->soal()->count() === 0) {
             return back()->withErrors(['kode' => 'Soal paket "'.$paket->judul.'" belum disiapkan panitia.']);

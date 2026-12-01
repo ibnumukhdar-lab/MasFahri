@@ -142,6 +142,7 @@ class GelombangSpmbTest extends TestCase
             'whatsapp' => '081200000001',
             'jenis_kelamin' => 'Laki-laki',
             'minat_program' => 'Reguler',
+            'sekolah_asal' => 'SMP Uji',
         ]);
 
         $res->assertRedirect();
