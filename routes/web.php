@@ -4,6 +4,7 @@ use App\Http\Controllers\AlumniCeritaController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DisplayController;
 use App\Http\Controllers\KelulusanController;
+use App\Http\Controllers\KartuPesertaController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\SpmbController;
 use App\Http\Controllers\TemplateController;
@@ -43,6 +44,13 @@ Route::get('/profil', [AuthController::class, 'profil'])->middleware('auth')->na
 // ---------- template unduhan untuk admin ----------
 Route::get('/template/kelulusan.csv', [TemplateController::class, 'kelulusan'])
     ->middleware('auth')->name('template.kelulusan');
+
+// ---------- kartu peserta tes SPMB versi panitia (siap cetak) ----------
+// Panitia membantu pendaftar yang tidak bisa mencetak sendiri / lupa membawa kartu.
+Route::middleware('auth')->group(function () {
+    Route::get('/kartu-peserta', [KartuPesertaController::class, 'banyak'])->name('kartu-peserta.banyak');
+    Route::get('/kartu-peserta/{registration}', [KartuPesertaController::class, 'cetak'])->name('kartu-peserta.cetak');
+});
 
 // ---------- display TV (layar informasi sekolah) ----------
 Route::get('/display', [DisplayController::class, 'index'])->name('display');

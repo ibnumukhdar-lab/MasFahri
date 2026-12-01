@@ -20,6 +20,13 @@ class ViewRegistration extends ViewRecord
 
             \App\Filament\Resources\Registrations\Actions\AksiPendaftaran::kelengkapan(),
 
+            Action::make('kartu_peserta')
+                ->label('Cetak kartu peserta')
+                ->icon('heroicon-o-printer')
+                ->color('gray')
+                ->url(fn (): string => route('kartu-peserta.cetak', $this->record))
+                ->openUrlInNewTab(),
+
             Action::make('verifikasi_bayar')
                 ->label('Verifikasi pembayaran formulir')
                 ->icon('heroicon-o-banknotes')

@@ -140,6 +140,14 @@ class RegistrationsTable
                 ViewAction::make()
                     ->label('Lihat'),
 
+                Action::make('kartu_peserta')
+                    ->label('Cetak kartu peserta')
+                    ->icon('heroicon-o-printer')
+                    ->color('gray')
+                    ->tooltip('Buka kartu tes siap cetak — untuk pendaftar yang tidak bisa mencetak sendiri atau lupa membawa kartunya')
+                    ->url(fn (Registration $record): string => route('kartu-peserta.cetak', $record))
+                    ->openUrlInNewTab(),
+
                 ActionGroup::make([
                     Action::make('tetapkan_gelombang')
                         ->label('Tetapkan gelombang')
@@ -338,6 +346,22 @@ class RegistrationsTable
                 ])->label('Tindak lanjut'),
             ])
             ->toolbarActions([
+                BulkAction::make('kartu_peserta')
+                    ->label('Cetak kartu peserta')
+                    ->icon('heroicon-o-printer')
+                    ->color('gray')
+                    ->modalHeading(fn (Collection $records): string => 'Cetak '.$records->count().' kartu peserta')
+                    ->modalContent(fn (Collection $records) => view('filament.kartu-peserta-bulk', [
+                        'jumlah' => $records->count(),
+                        'tautan' => route('kartu-peserta.banyak', [
+                            'ids' => $records->pluck('id')->implode(','),
+                        ]),
+                    ]))
+                    ->modalSubmitAction(false)
+                    ->modalCancelActionLabel('Tutup')
+                    ->action(fn () => null)
+                    ->deselectRecordsAfterCompletion(),
+
                 BulkAction::make('tetapkan_gelombang')
                     ->label('Tetapkan gelombang')
                     ->icon('heroicon-o-calendar-days')
