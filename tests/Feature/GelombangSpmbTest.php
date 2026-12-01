@@ -82,7 +82,7 @@ class GelombangSpmbTest extends TestCase
             ->assertOk()
             ->assertSee($jadwal->nama)
             ->assertSee('Tambah satu tahapan')
-            ->assertSee('Tambah hari tes lengkap');
+            ->assertSee('Atur hari tes');
     }
 
     public function test_relation_manager_bisa_menambah_jadwal_tes(): void
@@ -164,12 +164,10 @@ class GelombangSpmbTest extends TestCase
             'ownerRecord' => $gel,
             'pageClass' => EditSpmbGelombang::class,
         ])
-            ->callTableAction('tambahHariLengkap', data: [
+            ->callTableAction('aturHariTes', data: [
                 'tanggal' => $tanggal,
+                'tahapan' => ['akademik', 'btq', 'wawancara'],
                 'tempat' => 'Kampus SMA IT Arafah',
-                'tpa_mulai' => '08:00', 'tpa_selesai' => '10:00',
-                'btq_mulai' => '10:30', 'btq_selesai' => '11:30',
-                'waw_mulai' => '13:00', 'waw_selesai' => '15:00',
                 'aktif' => true,
             ])
             ->assertHasNoTableActionErrors();

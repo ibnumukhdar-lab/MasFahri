@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\SpmbGelombangs\RelationManagers;
 
-use App\Models\SpmbGelombang;
 use App\Models\SpmbJadwalTes;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
@@ -10,16 +9,14 @@ use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\TimePicker;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
-use Filament\Schemas\Components\Grid;
-use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -29,9 +26,10 @@ use Filament\Tables\Table;
 /**
  * Hari tes masuk milik satu gelombang.
  *
- * SATU HARI TES = seluruh tahapan dijalankan pada hari itu
- * (Tes Potensi Akademik → Baca Tulis Al-Qur'an → Wawancara).
- * Baris di tabel ini dikelompokkan per tanggal supaya terlihat sebagai satu hari.
+ * Sejak 1 Des 2026 (arahan Fahri) JAM TIDAK PERLU DIISI: satu tanggal = satu
+ * hari tes, dan panitia cukup MENCENTANG tahapan apa saja yang dilaksanakan
+ * pada hari itu (Tes akademik / BTQ / Wawancara). Semua tahapan pada tanggal
+ * tersebut boleh dikerjakan sepanjang hari itu.
  */
 class JadwalTesRelationManager extends RelationManager
 {
@@ -42,6 +40,23 @@ class JadwalTesRelationManager extends RelationManager
     protected static ?string $modelLabel = 'Tahapan tes';
 
     protected static ?string $pluralModelLabel = 'Tahapan tes';
+
+    /** Nama baku tiap tahapan saat dibuat otomatis. */
+    private const NAMA = [
+        'akademik' => 'Tes Potensi Akademik & Minat Bakat',
+        'btq' => "Baca Tulis Al-Qur'an",
+        'wawancara' => 'Wawancara minat & bakat',
+        'lain' => 'Kegiatan lain',
+    ];
+
+    private const KETERANGAN = [
+        'akademik' => 'Dikerjakan daring (CBT) di perangkat masing-masing.',
+        'btq' => 'Praktik membaca, menulis, dan hafalan bersama penguji.',
+        'wawancara' => 'Wawancara bersama pendidik.',
+        'lain' => null,
+    ];
+
+    private const URUT = ['akademik' => 1, 'btq' => 2, 'wawancara' => 3, 'lain' => 4];
 
     public function form(Schema $schema): Schema
     {
@@ -65,29 +80,12 @@ class JadwalTesRelationManager extends RelationManager
                     ->native(false)
                     ->displayFormat('d F Y')
                     ->required()
-                    ->helperText('Beberapa tahapan pada tanggal yang sama = satu hari tes.'),
-
-                TimePicker::make('jam_mulai')
-                    ->label('Jam mulai')
-                    ->seconds(false)
-                    ->displayFormat('H:i'),
-
-                TimePicker::make('jam_selesai')
-                    ->label('Jam selesai')
-                    ->seconds(false)
-                    ->displayFormat('H:i')
-                    ->after('jam_mulai'),
+                    ->helperText('Semua tahapan pada tanggal yang sama boleh dikerjakan sepanjang hari itu.'),
 
                 TextInput::make('tempat')
                     ->label('Tempat / media')
                     ->placeholder('Kampus SMA IT Arafah / CBT daring')
                     ->maxLength(120),
-
-                TextInput::make('urut')
-                    ->label('Urutan dalam hari')
-                    ->numeric()
-                    ->default(1)
-                    ->helperText('1 = tahap pertama pagi, 2 = tahap berikutnya, dst.'),
 
                 Toggle::make('aktif')
                     ->label('Tampilkan di situs')
@@ -115,11 +113,6 @@ class JadwalTesRelationManager extends RelationManager
             ])
             ->defaultGroup('tanggal')
             ->columns([
-                TextColumn::make('jam_label')
-                    ->label('Jam')
-                    ->weight('bold')
-                    ->placeholder('—'),
-
                 TextColumn::make('nama')
                     ->label('Tahapan')
                     ->wrap()
@@ -141,11 +134,6 @@ class JadwalTesRelationManager extends RelationManager
                     ->badge()
                     ->color(fn ($state): string => $state > 0 ? 'success' : 'gray'),
 
-                TextColumn::make('urut')
-                    ->label('Urut')
-                    ->numeric()
-                    ->toggleable(isToggledHiddenByDefault: true),
-
                 IconColumn::make('aktif')
                     ->label('Tampil')
                     ->boolean(),
@@ -155,13 +143,13 @@ class JadwalTesRelationManager extends RelationManager
                 DeleteAction::make(),
             ])
             ->headerActions([
-                Action::make('tambahHariLengkap')
-                    ->label('Tambah hari tes lengkap')
+                Action::make('aturHariTes')
+                    ->label('Atur hari tes')
                     ->icon('heroicon-o-calendar-days')
                     ->color('primary')
-                    ->modalHeading('Tambah satu hari tes')
-                    ->modalDescription('Sekali isi, tiga tahapan langsung dibuat: Tes Potensi Akademik, Baca Tulis Al-Qur\'an, dan Wawancara pada tanggal yang sama. Jamnya bisa disesuaikan setelah tersimpan.')
-                    ->modalSubmitActionLabel('Buat hari tes')
+                    ->modalHeading('Atur hari tes')
+                    ->modalDescription('Pilih tanggal, lalu centang tahapan yang dilaksanakan hari itu. Jam tidak perlu diisi — seluruh tahapan bisa dilakukan sepanjang hari tersebut.')
+                    ->modalSubmitActionLabel('Simpan hari tes')
                     ->schema([
                         DatePicker::make('tanggal')
                             ->label('Tanggal hari tes')
@@ -169,56 +157,87 @@ class JadwalTesRelationManager extends RelationManager
                             ->displayFormat('d F Y')
                             ->required(),
 
+                        CheckboxList::make('tahapan')
+                            ->label('Tahapan yang dilaksanakan hari itu')
+                            ->options([
+                                'akademik' => 'Tes akademik (CBT)',
+                                'btq' => "Baca Tulis Al-Qur'an",
+                                'wawancara' => 'Wawancara minat & bakat',
+                            ])
+                            ->default(['akademik', 'btq', 'wawancara'])
+                            ->columns(1)
+                            ->required(),
+
                         TextInput::make('tempat')
-                            ->label('Tempat')
-                            ->placeholder('Kampus SMA IT Arafah')
+                            ->label('Tempat / media (opsional)')
+                            ->placeholder('Kampus SMA IT Arafah / CBT daring')
                             ->maxLength(120),
 
-                        Section::make('Jam tiap tahapan')
-                            ->columns(2)
-                            ->schema([
-                                TimePicker::make('tpa_mulai')->label('TPA — mulai')->seconds(false)->default('08:00'),
-                                TimePicker::make('tpa_selesai')->label('TPA — selesai')->seconds(false)->default('10:00'),
-                                TimePicker::make('btq_mulai')->label('BTQ — mulai')->seconds(false)->default('10:30'),
-                                TimePicker::make('btq_selesai')->label('BTQ — selesai')->seconds(false)->default('11:30'),
-                                TimePicker::make('waw_mulai')->label('Wawancara — mulai')->seconds(false)->default('13:00'),
-                                TimePicker::make('waw_selesai')->label('Wawancara — selesai')->seconds(false)->default('15:00'),
-                            ]),
-
-                        Grid::make(1)->schema([
-                            Toggle::make('aktif')
-                                ->label('Langsung tampilkan di situs')
-                                ->default(true),
-                        ]),
+                        Toggle::make('aktif')
+                            ->label('Langsung tampilkan di situs')
+                            ->default(true)
+                            ->inline(false),
                     ])
                     ->action(function (array $data): void {
-                        $ownerRecord = $this->getOwnerRecord();
-                        $tahapan = [
-                            ['jenis' => 'akademik', 'nama' => 'Tes Potensi Akademik & Minat Bakat', 'mulai' => $data['tpa_mulai'] ?? null, 'selesai' => $data['tpa_selesai'] ?? null, 'urut' => 1,
-                                'keterangan' => 'Dikerjakan daring (CBT) di perangkat masing-masing.'],
-                            ['jenis' => 'btq', 'nama' => 'Baca Tulis Al-Qur\'an', 'mulai' => $data['btq_mulai'] ?? null, 'selesai' => $data['btq_selesai'] ?? null, 'urut' => 2,
-                                'keterangan' => 'Praktik membaca, menulis, dan hafalan bersama penguji.'],
-                            ['jenis' => 'wawancara', 'nama' => 'Wawancara minat & bakat', 'mulai' => $data['waw_mulai'] ?? null, 'selesai' => $data['waw_selesai'] ?? null, 'urut' => 3,
-                                'keterangan' => 'Wawancara bersama pendidik.'],
-                        ];
+                        $owner = $this->getOwnerRecord();
+                        $tanggal = $data['tanggal'];
+                        $pilih = collect($data['tahapan'] ?? []);
+                        $aktif = (bool) ($data['aktif'] ?? true);
 
-                        foreach ($tahapan as $t) {
-                            $ownerRecord->jadwalTes()->create([
-                                'jenis' => $t['jenis'],
-                                'nama' => $t['nama'],
-                                'tanggal' => $data['tanggal'],
-                                'jam_mulai' => $t['mulai'],
-                                'jam_selesai' => $t['selesai'],
-                                'tempat' => $data['tempat'] ?? null,
-                                'keterangan' => $t['keterangan'],
-                                'urut' => $t['urut'],
-                                'aktif' => (bool) ($data['aktif'] ?? true),
+                        $ada = $owner->jadwalTes()->whereDate('tanggal', $tanggal)->get()->keyBy('jenis');
+
+                        $dibuat = 0;
+                        $diaktifkan = 0;
+                        $dicabut = 0;
+
+                        foreach ($pilih as $jenis) {
+                            $baris = $ada[$jenis] ?? null;
+
+                            if ($baris) {
+                                $baris->update([
+                                    'aktif' => $aktif,
+                                    'tempat' => $data['tempat'] ?: $baris->tempat,
+                                    // Jam tidak dipakai lagi — kosongkan bila data lama masih menyimpannya.
+                                    'jam_mulai' => null,
+                                    'jam_selesai' => null,
+                                ]);
+                                $diaktifkan++;
+
+                                continue;
+                            }
+
+                            $owner->jadwalTes()->create([
+                                'jenis' => $jenis,
+                                'nama' => self::NAMA[$jenis] ?? ucfirst($jenis),
+                                'tanggal' => $tanggal,
+                                'jam_mulai' => null,
+                                'jam_selesai' => null,
+                                'tempat' => $data['tempat'] ?: null,
+                                'keterangan' => self::KETERANGAN[$jenis] ?? null,
+                                'urut' => self::URUT[$jenis] ?? 9,
+                                'aktif' => $aktif,
                             ]);
+                            $dibuat++;
+                        }
+
+                        // Tahapan yang TIDAK dicentang: hapus bila belum dipakai paket,
+                        // kalau sudah tertaut paket cukup dinonaktifkan (riwayat aman).
+                        foreach ($ada as $jenis => $baris) {
+                            if ($pilih->contains($jenis)) {
+                                continue;
+                            }
+
+                            if ($baris->paket()->exists()) {
+                                $baris->update(['aktif' => false]);
+                            } else {
+                                $baris->delete();
+                            }
+                            $dicabut++;
                         }
 
                         Notification::make()
-                            ->title('Hari tes dibuat')
-                            ->body('3 tahapan (TPA, BTQ, wawancara) tersimpan pada tanggal tersebut. Silakan sesuaikan jamnya bila perlu.')
+                            ->title('Hari tes disimpan')
+                            ->body("Tanggal {$tanggal}: {$dibuat} tahapan baru, {$diaktifkan} diperbarui, {$dicabut} dicabut. Tanpa jam — seluruh tahapan bisa dilakukan sepanjang hari itu.")
                             ->success()
                             ->send();
                     }),
@@ -232,7 +251,7 @@ class JadwalTesRelationManager extends RelationManager
                 ]),
             ])
             ->emptyStateHeading('Belum ada hari tes')
-            ->emptyStateDescription('Klik "Tambah hari tes lengkap" — sekali isi, TPA + BTQ + wawancara langsung dibuat untuk hari itu.')
+            ->emptyStateDescription('Klik "Atur hari tes", pilih tanggal, lalu centang tahapan yang dilaksanakan hari itu — tidak perlu mengisi jam.')
             ->emptyStateIcon('heroicon-o-clipboard-document-list');
     }
 }

@@ -56,8 +56,8 @@
     @elseif ($hariIniHariTes)
       <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 mb-4 text-[12.5px] text-emerald-800">
         <p class="font-bold mb-0.5">Hari tes hari ini.</p>
-        <p>Paket di bawah sudah bisa dikerjakan sekarang — tidak perlu menunggu jam {{ $jadwalHariIni->get(now()->toDateString())?->first(fn ($j) => $j->jenis === 'akademik')?->jamLabel() ?? '' }}.
-          Kerjakan sampai selesai hari ini.</p>
+        <p>Paket di bawah sudah bisa dikerjakan sekarang — tidak perlu menunggu jam tertentu,
+          dan tetap terbuka sampai akhir hari ini.</p>
       </div>
     @elseif ($terlewat)
       @if ($registrasi->keputusan_terlewat === 'ikut_berikutnya')
