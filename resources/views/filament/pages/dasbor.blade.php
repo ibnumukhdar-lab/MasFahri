@@ -26,6 +26,16 @@
         ['Cerita Alumni', 'Verifikasi dan terbitkan cerita', \App\Filament\Resources\AlumniCeritas\AlumniCeritaResource::getUrl(), 'M12 3l2.6 5.6 6.1.8-4.5 4.2 1.1 6-5.3-3-5.3 3 1.1-6L3.3 9.4l6.1-.8z'],
         ['Pengaturan SPMB', 'Tanggal pengumuman & hari tes', \App\Filament\Pages\PengaturanSpmb::getUrl(), 'M12 15a3 3 0 100-6 3 3 0 000 6zM19 12a7 7 0 00-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 00-1.7-1L15 3H9l-.6 2.1a7 7 0 00-1.7 1l-2.3-1-2 3.4L4.1 11a7 7 0 000 2l-1.7 1.5 2 3.4 2.3-1a7 7 0 001.7 1L9 21h6l.6-2.1a7 7 0 001.7-1l2.3 1 2-3.4L19.9 13c.1-.3.1-.7.1-1z'],
     ];
+
+    // Panitia SPMB tidak membuka menu konten situs — jangan tampilkan pintasan
+    // yang berakhir 403 (mis. Cerita Alumni).
+    $menu = array_values(array_filter(
+        $menu,
+        fn (array $butir): bool => $butir[0] !== 'Cerita Alumni'
+            || \App\Filament\Resources\AlumniCeritas\AlumniCeritaResource::canViewAny(),
+    ));
+
+    $bolehKonten = \App\Filament\Resources\AlumniCeritas\AlumniCeritaResource::canViewAny();
 @endphp
 
 <style>
@@ -102,11 +112,13 @@
       <strong>{{ number_format($diterima, 0, ',', '.') }}</strong>
       <span>sudah diputuskan panitia</span>
     </div>
+    @if ($bolehKonten)
     <div class="db-stat {{ $ceritaBaru > 0 ? 'warn' : '' }}">
       <b>Cerita alumni</b>
       <strong>{{ number_format($cerita, 0, ',', '.') }}</strong>
       <span>{{ $ceritaBaru }} menunggu verifikasi</span>
     </div>
+    @endif
   </div>
 
   <div class="db-grid">
