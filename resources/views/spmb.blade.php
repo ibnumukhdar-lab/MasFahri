@@ -327,15 +327,15 @@
     @endif
     <form action="{{ route('spmb.simpan') }}" method="post" enctype="multipart/form-data" class="kartu p-6 md:p-8 grid md:grid-cols-2 gap-4 text-[13.5px]" style="box-shadow:0 30px 60px -30px rgba(6,16,34,.65)">
       @csrf
-      <div><label class="block mb-1.5 font-medium text-navy">Nama Wali</label><input name="nama_wali" value="{{ old('nama_wali') }}" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5"></div>
-      <div><label class="block mb-1.5 font-medium text-navy">Nama Siswa</label><input name="nama_siswa" value="{{ old('nama_siswa') }}" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5"></div>
-      <div><label class="block mb-1.5 font-medium text-navy">Jenis Kelamin</label>
-        <select name="jenis_kelamin" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-600">
+      <div><label class="block mb-1.5 font-medium text-navy">Nama Wali <span class="text-rose-600">*</span></label><input name="nama_wali" value="{{ old('nama_wali') }}" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5"></div>
+      <div><label class="block mb-1.5 font-medium text-navy">Nama Siswa <span class="text-rose-600">*</span></label><input name="nama_siswa" value="{{ old('nama_siswa') }}" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5"></div>
+      <div><label class="block mb-1.5 font-medium text-navy">Jenis Kelamin <span class="text-rose-600">*</span></label>
+        <select name="jenis_kelamin" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-600">
           <option value="">— Pilih —</option><option @selected(old('jenis_kelamin') === 'Laki-laki')>Laki-laki</option><option @selected(old('jenis_kelamin') === 'Perempuan')>Perempuan</option>
         </select></div>
-      <div><label class="block mb-1.5 font-medium text-navy">Sekolah Asal</label><input name="sekolah_asal" value="{{ old('sekolah_asal') }}" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5"></div>
-      <div><label class="block mb-1.5 font-medium text-navy">Jalur Pendaftaran</label>
-        <select name="minat_program" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-600">
+      <div><label class="block mb-1.5 font-medium text-navy">Sekolah Asal <span class="text-rose-600">*</span></label><input name="sekolah_asal" value="{{ old('sekolah_asal') }}" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5"></div>
+      <div><label class="block mb-1.5 font-medium text-navy">Jalur Pendaftaran <span class="text-rose-600">*</span></label>
+        <select name="minat_program" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-600">
           <option value="">— Pilih jalur —</option>
           <option value="Jalur Reguler" @selected(old('minat_program') === 'Jalur Reguler')>Jalur Reguler</option>
           <option value="Jalur Prestasi" @selected(old('minat_program') === 'Jalur Prestasi')>Jalur Prestasi</option>
@@ -343,8 +343,8 @@
         </select>
         <p class="text-[12px] text-slate-500 mt-1.5">Semua murid <b>wajib boarding</b> (berasrama). Tidak ada pilihan non-boarding.</p>
       </div>
-      <div><label class="block mb-1.5 font-medium text-navy">Tahun Ajaran</label>
-        <select name="tahun_ajaran" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-600">
+      <div><label class="block mb-1.5 font-medium text-navy">Tahun Ajaran <span class="text-rose-600">*</span></label>
+        <select name="tahun_ajaran" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-600">
           @foreach ($pilihanTahun as $th)
             <option value="{{ $th }}" @selected(old('tahun_ajaran', $tahunAjaran) === $th)>{{ $th }}</option>
           @endforeach
@@ -363,15 +363,15 @@
           <p class="text-[12px] mt-2.5" style="color:#7a5b00">Khusus pendaftaran bulan Desember biaya formulir <b>GRATIS</b> — tidak perlu transfer. Luar Desember, transfer Rp 200.000 lalu unggah buktinya di bawah.</p>
         </div>
       </div>
-      <div class="md:col-span-2"><label class="block mb-1.5 font-medium text-navy">Bukti transfer (opsional bila daftar bulan Desember)</label>
+      <div class="md:col-span-2"><label class="block mb-1.5 font-medium text-navy">Bukti transfer <span class="text-slate-400 font-normal">(satu-satunya isian opsional — gratis bila daftar bulan Desember)</span></label>
         <input type="file" name="bukti_transfer" accept="image/*,.pdf" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-[13px] text-slate-600" style="background:#f8fafd">
         <p class="text-[12px] text-slate-500 mt-1.5">JPG/PNG/PDF maks 4 MB — foto/screenshot bukti transfer Rp 200.000.</p>
       </div>
-      <div class="md:col-span-2"><label class="block mb-1.5 font-medium text-navy">Nomor WhatsApp Wali</label><input name="whatsapp" value="{{ old('whatsapp') }}" placeholder="08xxxxxxxxxx" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5"></div>
-      <div class="md:col-span-2"><label class="block mb-1.5 font-medium text-navy">Catatan (opsional)</label><textarea name="catatan" rows="2" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5">{{ old('catatan') }}</textarea></div>
+      <div class="md:col-span-2"><label class="block mb-1.5 font-medium text-navy">Nomor WhatsApp Wali <span class="text-rose-600">*</span></label><input name="whatsapp" value="{{ old('whatsapp') }}" placeholder="08xxxxxxxxxx" required inputmode="tel" pattern="[0-9+()\-\s]{9,20}" title="9–15 angka, contoh 08123456789" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5"></div>
+      <div class="md:col-span-2"><label class="block mb-1.5 font-medium text-navy">Catatan tambahan <span class="text-slate-400 font-normal">(boleh dikosongkan)</span></label><textarea name="catatan" rows="2" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5">{{ old('catatan') }}</textarea></div>
       <div class="md:col-span-2 flex flex-wrap gap-3 items-center">
         <button class="bg-navy text-white rounded-xl px-7 py-3 font-bold">Kirim Pendaftaran</button>
-        <span class="text-[12.5px] text-slate-500">Anda akan menerima nomor pendaftaran untuk mengecek status.</span>
+        <span class="text-[12.5px] text-slate-500"><b class="text-navy">*</b> Semua isian wajib diisi. Hanya bukti transfer yang boleh kosong (gratis untuk pendaftaran bulan Desember). Anda akan menerima nomor pendaftaran untuk mengecek status.</span>
       </div>
     </form>
   </div>

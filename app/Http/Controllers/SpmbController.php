@@ -38,20 +38,37 @@ class SpmbController extends Controller
 
     public function simpan(Request $request)
     {
+        // Semua isian formulir WAJIB, kecuali bukti transfer (Desember gratis).
         $data = $request->validate([
             'nama_wali' => ['required', 'string', 'max:120'],
             'nama_siswa' => ['required', 'string', 'max:120'],
-            'jenis_kelamin' => ['nullable', 'in:Laki-laki,Perempuan'],
-            'sekolah_asal' => ['nullable', 'string', 'max:150'],
-            'minat_program' => ['nullable', 'string', 'max:60'],
+            'jenis_kelamin' => ['required', 'in:Laki-laki,Perempuan'],
+            'sekolah_asal' => ['required', 'string', 'max:150'],
+            'minat_program' => ['required', 'string', 'max:60'],
             'tahun_ajaran' => ['required', 'string', 'max:20', \Illuminate\Validation\Rule::in(self::TAHUN_AJARAN)],
-            'whatsapp' => ['nullable', 'string', 'max:25'],
+            'whatsapp' => ['required', 'string', 'max:25', function (string $atribut, mixed $nilai, \Closure $gagal) {
+                $angka = preg_replace('/\D+/', '', (string) $nilai);
+                if (strlen($angka) < 9 || strlen($angka) > 15) {
+                    $gagal('Nomor WhatsApp harus 9–15 angka, contoh 08123456789.');
+                }
+            }],
             'catatan' => ['nullable', 'string', 'max:800'],
             'bukti_transfer' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:4096'],
         ], [
+            'required' => ':attribute wajib diisi.',
+            'jenis_kelamin.in' => 'Jenis kelamin harus dipilih: Laki-laki atau Perempuan.',
             'bukti_transfer.file' => 'Bukti transfer harus berupa berkas.',
             'bukti_transfer.mimes' => 'Bukti transfer harus JPG, PNG, WEBP, atau PDF.',
             'bukti_transfer.max' => 'Ukuran bukti transfer maksimal 4 MB.',
+        ], [
+            'nama_wali' => 'Nama wali',
+            'nama_siswa' => 'Nama siswa',
+            'jenis_kelamin' => 'Jenis kelamin',
+            'sekolah_asal' => 'Sekolah asal',
+            'minat_program' => 'Jalur pendaftaran',
+            'tahun_ajaran' => 'Tahun ajaran',
+            'whatsapp' => 'Nomor WhatsApp wali',
+            'catatan' => 'Catatan',
         ]);
 
         $data['nomor'] = Registration::nomorBaru($data['tahun_ajaran']);
