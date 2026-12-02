@@ -31,11 +31,18 @@ class KartuTes
         $tanggalPaket = SpmbPaketSoal::untukPendaftar($registrasi)
             ->pluck('tanggal_tes')->filter()->sort()->last();
 
+        // Pas foto: utamakan foto formulir (latar merah), cadangan foto biodata lama.
+        // URL relatif (bukan asset()) supaya tidak bergantung APP_URL.
+        $foto = filled($registrasi->formulir?->foto_latar_merah)
+            ? '/media/'.$registrasi->formulir->foto_latar_merah
+            : (filled($registrasi->biodata?->foto) ? '/media/'.$registrasi->biodata->foto : null);
+
         return [
             'kode' => $registrasi->pastikanKodeTes(),
             'gelombang' => $gelombang,
             'jadwalHari' => $jadwalHari,
             'tanggalTes' => $tanggalJadwal ?? $tanggalPaket,
+            'foto' => $foto,
         ];
     }
 }

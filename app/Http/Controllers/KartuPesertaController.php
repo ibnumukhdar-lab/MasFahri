@@ -19,7 +19,7 @@ class KartuPesertaController extends Controller
     {
         $this->siapkan();
 
-        $registrasi = $registration->loadMissing(['gelombang', 'formulir']);
+        $registrasi = $registration->loadMissing(['gelombang', 'formulir', 'biodata']);
 
         return view('kartu-peserta', [
             'daftar' => collect([$registrasi]),
@@ -42,7 +42,7 @@ class KartuPesertaController extends Controller
         abort_if($ids->isEmpty(), 404);
 
         $daftar = Registration::query()
-            ->with(['gelombang', 'formulir'])
+            ->with(['gelombang', 'formulir', 'biodata'])
             ->whereIn('id', $ids)
             ->orderBy('nama_siswa')
             ->get();

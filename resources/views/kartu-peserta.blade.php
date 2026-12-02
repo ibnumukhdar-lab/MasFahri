@@ -40,6 +40,14 @@
     border:1px solid rgba(255,255,255,.24);border-radius:999px;padding:4px 10px;white-space:nowrap}
 
   .isi{padding:13px 16px 12px}
+  .identitas{display:flex;gap:14px;align-items:flex-start}
+  .identitas-teks{flex:1;min-width:0}
+  .foto{width:88px;height:114px;flex:none;border:1px solid var(--garis);border-radius:8px;
+    background:#fff;padding:2px}
+  .foto img{width:100%;height:100%;object-fit:cover;display:block;border-radius:6px}
+  .foto-kosong{width:100%;height:100%;border:1px dashed #c6d8ea;border-radius:6px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    color:#a9bccf;font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;text-align:center}
   .nama-baris{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;
     border-bottom:1px solid var(--garis);padding-bottom:8px;margin-bottom:9px}
   .nama{font-size:19px;font-weight:800;color:var(--navy);line-height:1.15}
@@ -53,8 +61,12 @@
   .blok .judul{font-size:9.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;
     color:#8aa0b8;margin-bottom:3px}
   .tahap{margin:0;padding:0;list-style:none;font-size:12px}
-  .tahap li{padding:1.5px 0}
+  .tahap li{display:flex;align-items:center;gap:10px;padding:2px 0}
+  .tahap-teks{flex:1;min-width:0}
   .tahap b{color:var(--navy)}
+  .judul-paraf{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .judul-paraf span{font-size:8px;font-weight:800;letter-spacing:.13em;color:#b9cadc}
+  .paraf{width:96px;height:30px;flex:none;border:1px dashed #b9cadc;border-radius:6px;background:#fcfdff}
   .hari{font-size:12px;margin-bottom:4px}
   .hari b{color:var(--navy)}
   .hari .rinci{padding-left:10px;color:#475569}
@@ -122,33 +134,45 @@
     </div>
 
     <div class="isi">
-      <div class="nama-baris">
-        <div class="nama">{{ $registrasi->nama_siswa }}</div>
-        <div class="nomor">{{ $registrasi->nomor }}</div>
-      </div>
+      <div class="identitas">
+        <div class="identitas-teks">
+          <div class="nama-baris">
+            <div class="nama">{{ $registrasi->nama_siswa }}</div>
+            <div class="nomor">{{ $registrasi->nomor }}</div>
+          </div>
 
-      <div class="grid">
-        <div class="baris"><div class="k">Nama wali</div><div class="v">{{ $registrasi->nama_wali ?: '-' }}</div></div>
-        <div class="baris"><div class="k">Jalur</div><div class="v">{{ $registrasi->minat_program ?: 'Reguler' }}</div></div>
-        <div class="baris"><div class="k">Gelombang</div><div class="v">{{ $kartu['gelombang']?->nama ?? '-' }}</div></div>
-        @if ($kartu['jadwalHari']->isEmpty())
-          <div class="baris"><div class="k">Tanggal tes</div><div class="v">
-            @if ($kartu['tanggalTes'])
-              {{ $kartu['tanggalTes']->locale('id')->translatedFormat('l, j F Y') }}
-            @else
-              Sesuai informasi panitia
+          <div class="grid">
+            <div class="baris"><div class="k">Nama wali</div><div class="v">{{ $registrasi->nama_wali ?: '-' }}</div></div>
+            <div class="baris"><div class="k">Jalur</div><div class="v">{{ $registrasi->minat_program ?: 'Reguler' }}</div></div>
+            <div class="baris"><div class="k">Gelombang</div><div class="v">{{ $kartu['gelombang']?->nama ?? '-' }}</div></div>
+            @if ($kartu['jadwalHari']->isEmpty())
+              <div class="baris"><div class="k">Tanggal tes</div><div class="v">
+                @if ($kartu['tanggalTes'])
+                  {{ $kartu['tanggalTes']->locale('id')->translatedFormat('l, j F Y') }}
+                @else
+                  Sesuai informasi panitia
+                @endif
+              </div></div>
             @endif
-          </div></div>
-        @endif
+          </div>
+        </div>
+
+        <div class="foto">
+          @if ($kartu['foto'])
+            <img src="{{ $kartu['foto'] }}" alt="Pas foto {{ $registrasi->nama_siswa }}">
+          @else
+            <div class="foto-kosong"><span>Foto</span><span>3 × 4</span></div>
+          @endif
+        </div>
       </div>
 
       <div class="dua">
         <div class="blok">
-          <div class="judul">Tahap tes</div>
+          <div class="judul judul-paraf">Tahap tes <span>Paraf panitia</span></div>
           <ol class="tahap">
-            <li><b>1.</b> Tes Potensi Akademik <span class="redup-kecil">(CBT, daring)</span></li>
-            <li><b>2.</b> Baca Tulis Al-Qur'an <span class="redup-kecil">(praktik)</span></li>
-            <li><b>3.</b> Wawancara minat dan bakat</li>
+            <li><span class="tahap-teks"><b>1.</b> Tes Potensi Akademik <span class="redup-kecil">(CBT, daring)</span></span><span class="paraf"></span></li>
+            <li><span class="tahap-teks"><b>2.</b> Baca Tulis Al-Qur'an <span class="redup-kecil">(praktik)</span></span><span class="paraf"></span></li>
+            <li><span class="tahap-teks"><b>3.</b> Wawancara minat dan bakat</span><span class="paraf"></span></li>
           </ol>
         </div>
 
@@ -180,7 +204,7 @@
       <div class="catatan">
         <div class="kiri">
           Bawa kartu ini saat hadir tes dan tunjukkan kepada panitia.
-          Tes CBT hanya bisa dikerjakan satu kali — pastikan koneksi stabil.
+          Kotak paraf diisi panitia setelah setiap tahap selesai. Tes CBT hanya bisa dikerjakan satu kali.
         </div>
         <div class="kanan">
           Sampit, {{ now()->locale('id')->translatedFormat('j F Y') }}<br>

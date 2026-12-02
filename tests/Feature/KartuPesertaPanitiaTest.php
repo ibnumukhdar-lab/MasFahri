@@ -187,4 +187,40 @@ class KartuPesertaPanitiaTest extends TestCase
             ->assertSee('Buka halaman cetak')
             ->assertSee($tautan, false);
     }
+
+    /** @test */
+    public function kartu_menampilkan_pas_foto_dan_kotak_paraf_tiap_tahap(): void
+    {
+        $r = $this->pendaftar('SPMB-2027-8110', 'Joko Uji');
+
+        \App\Models\SpmbFormulir::create([
+            'registration_id' => $r->id,
+            'foto_latar_merah' => 'spmb-formulir/uji-foto.jpg',
+        ]);
+
+        $html = $this->actingAs($this->panitia())
+            ->get('/kartu-peserta/'.$r->id)
+            ->assertOk()
+            ->assertSee('Pas foto Joko Uji')
+            ->assertSee('spmb-formulir/uji-foto.jpg', false)
+            ->assertSee('Paraf panitia')
+            ->assertDontSee('<div class="foto-kosong">', false)
+            ->getContent();
+
+        $this->assertSame(3, substr_count($html, 'class="paraf"'), 'satu kotak paraf untuk tiap tahap tes');
+    }
+
+    /** @test */
+    public function foto_yang_belum_diunggah_memakai_bingkai_kosong(): void
+    {
+        $r = $this->pendaftar('SPMB-2027-8111', 'Kiki Uji');
+
+        $html = $this->actingAs($this->panitia())
+            ->get('/kartu-peserta/'.$r->id)
+            ->assertOk()
+            ->assertSee('foto-kosong', false)
+            ->getContent();
+
+        $this->assertSame(3, substr_count($html, 'class="paraf"'));
+    }
 }
