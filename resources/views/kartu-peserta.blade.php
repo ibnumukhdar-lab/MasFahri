@@ -66,12 +66,8 @@
   .tahap b{color:var(--navy)}
   .judul-paraf{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
   .judul-paraf span{font-size:8px;font-weight:800;letter-spacing:.13em;color:#b9cadc}
-  .paraf{width:96px;height:30px;flex:none;border:1px dashed #b9cadc;border-radius:6px;background:#fcfdff}
-  .hari{font-size:12px;margin-bottom:4px}
-  .hari b{color:var(--navy)}
-  .hari .rinci{padding-left:10px;color:#475569}
+  .paraf{width:120px;height:32px;flex:none;border:1px dashed #b9cadc;border-radius:6px;background:#fcfdff}
   .redup-kecil{font-size:12px;color:var(--redup)}
-  .dua{display:grid;grid-template-columns:1.05fr 1fr;gap:0 20px}
 
   .kode{margin-top:11px;background:var(--navy);border-radius:11px;padding:9px 14px;text-align:center;color:#fff}
   .kode .label{font-size:9.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#cfe0f3}
@@ -97,7 +93,6 @@
     .kartu:last-child{margin-bottom:0}
   }
   @media (max-width:640px){
-    .dua{grid-template-columns:1fr}
     .grid{grid-template-columns:1fr}
     .nama{font-size:17px}
     .kepala .tahun{display:none}
@@ -144,16 +139,19 @@
           <div class="grid">
             <div class="baris"><div class="k">Nama wali</div><div class="v">{{ $registrasi->nama_wali ?: '-' }}</div></div>
             <div class="baris"><div class="k">Jalur</div><div class="v">{{ $registrasi->minat_program ?: 'Reguler' }}</div></div>
+            @php
+              // Cukup tanggal hari tes — rincian tahapan tidak perlu diulang di sini.
+              $hariList = $kartu['jadwalHari']
+                  ->map(fn ($tahapan) => $tahapan->first()?->tanggal)
+                  ->filter();
+              $labelHari = $hariList->isNotEmpty()
+                  ? $hariList->map(fn ($t) => $t->locale('id')->translatedFormat('l, j F Y'))->join(' · ')
+                  : ($kartu['tanggalTes']
+                      ? $kartu['tanggalTes']->locale('id')->translatedFormat('l, j F Y')
+                      : 'Sesuai informasi panitia');
+            @endphp
             <div class="baris"><div class="k">Gelombang</div><div class="v">{{ $kartu['gelombang']?->nama ?? '-' }}</div></div>
-            @if ($kartu['jadwalHari']->isEmpty())
-              <div class="baris"><div class="k">Tanggal tes</div><div class="v">
-                @if ($kartu['tanggalTes'])
-                  {{ $kartu['tanggalTes']->locale('id')->translatedFormat('l, j F Y') }}
-                @else
-                  Sesuai informasi panitia
-                @endif
-              </div></div>
-            @endif
+            <div class="baris"><div class="k">Hari tes</div><div class="v">{{ $labelHari }}</div></div>
           </div>
         </div>
 
@@ -166,33 +164,13 @@
         </div>
       </div>
 
-      <div class="dua">
-        <div class="blok">
-          <div class="judul judul-paraf">Tahap tes <span>Paraf panitia</span></div>
-          <ol class="tahap">
-            <li><span class="tahap-teks"><b>1.</b> Tes Potensi Akademik <span class="redup-kecil">(CBT, daring)</span></span><span class="paraf"></span></li>
-            <li><span class="tahap-teks"><b>2.</b> Baca Tulis Al-Qur'an <span class="redup-kecil">(praktik)</span></span><span class="paraf"></span></li>
-            <li><span class="tahap-teks"><b>3.</b> Wawancara minat dan bakat</span><span class="paraf"></span></li>
-          </ol>
-        </div>
-
-        <div class="blok">
-          <div class="judul">Hari tes</div>
-          @forelse ($kartu['jadwalHari'] as $tanggal => $tahapan)
-            @php
-              $hari = $tahapan->first()?->tanggal;
-              $labelHari = $hari ? $hari->locale('id')->translatedFormat('l, j F Y') : 'Tanggal menyusul';
-            @endphp
-            <div class="hari">
-              <b>{{ $labelHari }}</b>
-              @foreach ($tahapan as $jadwal)
-                <div class="rinci">{{ $jadwal->jamLabel() ? $jadwal->jamLabel().' · ' : '' }}{{ $jadwal->nama }}</div>
-              @endforeach
-            </div>
-          @empty
-            <div class="redup-kecil">Menyusul dari panitia.</div>
-          @endforelse
-        </div>
+      <div class="blok">
+        <div class="judul judul-paraf">Tahap tes <span>Paraf panitia</span></div>
+        <ol class="tahap">
+          <li><span class="tahap-teks"><b>1.</b> Tes Potensi Akademik <span class="redup-kecil">(CBT, daring)</span></span><span class="paraf"></span></li>
+          <li><span class="tahap-teks"><b>2.</b> Baca Tulis Al-Qur'an <span class="redup-kecil">(praktik)</span></span><span class="paraf"></span></li>
+          <li><span class="tahap-teks"><b>3.</b> Wawancara minat dan bakat</span><span class="paraf"></span></li>
+        </ol>
       </div>
 
       <div class="kode">

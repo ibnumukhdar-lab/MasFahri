@@ -101,9 +101,11 @@ class KartuPesertaPanitiaTest extends TestCase
             ->assertSee('SPMB-2027-8103')
             ->assertSee('Citra Uji')
             ->assertSee('Gelombang 1')
-            ->assertSee('14 Desember 2026')
+            ->assertSeeInOrder(['Jalur', 'Hari tes', 'Senin, 14 Desember 2026'])
             ->assertSee('Cetak')
-            ->assertSee('Tahap tes');
+            ->assertSee('Tahap tes')
+            // Rincian tahapan tidak diulang di blok hari tes.
+            ->assertDontSee('Tes Potensi Akademik & Minat Bakat');
 
         $r->refresh();
         $this->assertNotNull($r->kode_tes, 'membuka kartu menerbitkan kode tes bila belum ada');
