@@ -118,7 +118,7 @@
 <div class="bar">
   <b>Kartu peserta tes SPMB</b>
   <div class="ket">
-    {{ $daftar->count() }} kartu siap cetak · satu lembar A4 per peserta
+    {{ $daftar->count() }} peserta · {{ $daftar->count() * 2 }} kartu · satu lembar A4 per peserta
     <span>Tekan Cetak, lalu pilih "Save as PDF" bila ingin menyimpan berkasnya.</span>
   </div>
   <button type="button" class="tombol cetak" onclick="window.print()">
@@ -219,7 +219,7 @@
     {{-- ============ Garis potong ============ --}}
     <div class="gunting"><span>✂ Potong di sini</span></div>
 
-    {{-- ============ KARTU WALI — dibawa walis ============ --}}
+    {{-- ============ KARTU WALI — dibawa wali ============ --}}
     <section class="kartu kartu-wali">
       <div class="kepala">
         <img src="/media/logo/logo-96.png" alt="Logo SMA IT Arafah">
