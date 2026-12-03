@@ -138,7 +138,7 @@ class KartuPesertaPanitiaTest extends TestCase
             ->assertOk()
             ->assertSee('Eka Uji')
             ->assertSee('Fajar Uji')
-            ->assertSee('2 kartu siap cetak')
+            ->assertSee('2 peserta · 4 kartu')
             ->getContent();
 
         $this->assertSame(2, substr_count($html, 'class="peserta"'), 'satu blok per peserta');
@@ -212,6 +212,22 @@ class KartuPesertaPanitiaTest extends TestCase
 
         $this->assertSame(3, substr_count($html, 'class="paraf"'), 'satu kotak paraf untuk tiap tahap tes');
         $this->assertSame(1, substr_count($html, 'class="paraf paraf-wali"'), 'kartu wali punya kotak paraf sendiri');
+    }
+
+    /** @test */
+    public function kartu_siswa_memuat_login_area_pendaftar(): void
+    {
+        $r = $this->pendaftar('SPMB-2027-8113', 'Mila Uji');
+
+        $this->actingAs($this->panitia())
+            ->get('/kartu-peserta/'.$r->id)
+            ->assertOk()
+            ->assertSee('Login halaman SPMB')
+            ->assertSee('smaitarafah.sch.id/spmb/masuk')
+            ->assertSee('Kode akun')
+            ->assertSee('Kata sandi')
+            ->assertSee('081234567890')
+            ->assertSee('bukan untuk masuk halaman profil');
     }
 
     /** @test */

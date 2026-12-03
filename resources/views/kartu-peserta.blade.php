@@ -75,6 +75,13 @@
     line-height:1.25;text-indent:.32em}
   .kode .ket{font-size:10px;color:#cfe0f3;margin-top:2px}
 
+  .login{margin-top:9px;border:1px dashed #b9cadc;border-radius:9px;background:#fbfdff;padding:8px 12px}
+  .login-judul{font-size:9px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#8aa0b8;margin-bottom:4px}
+  .login-grid{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;font-size:11.5px}
+  .login-grid dt{color:var(--redup);font-weight:600;white-space:nowrap}
+  .login-grid dd{margin:0;color:#1e293b;font-weight:700}
+  .login-grid dd.mono{font-family:"Courier New",monospace;letter-spacing:.05em}
+  .login-ket{margin:4px 0 0;font-size:9.5px;color:#8aa0b8;line-height:1.4}
   .catatan{display:flex;gap:14px;flex-wrap:wrap;font-size:10.5px;color:#475569;
     border-top:1px solid var(--garis);margin-top:10px;padding-top:7px}
   .catatan .kiri{flex:1;min-width:190px}
@@ -196,6 +203,19 @@
           <div class="label">Kode login tes CBT</div>
           <div class="angka">{{ $kartu['kode'] }}</div>
           <div class="ket">Masuk di smaitarafah.sch.id/spmb/masuk, lalu buka menu Tes CBT dan masukkan kode ini.</div>
+        </div>
+
+        <div class="login">
+          <div class="login-judul">Login halaman SPMB (Area Pendaftar)</div>
+          <dl class="login-grid">
+            <dt>Alamat</dt><dd>smaitarafah.sch.id/spmb/masuk</dd>
+            <dt>Kode akun</dt><dd class="mono">{{ $registrasi->nomor }}</dd>
+            <dt>Kata sandi</dt><dd>{{ $kartu['wa'] ?: '-' }}</dd>
+          </dl>
+          <p class="login-ket">
+            Kata sandi = nomor WhatsApp yang didaftarkan. Kode 6 karakter di atas hanya untuk tes CBT,
+            bukan untuk masuk halaman profil.
+          </p>
         </div>
 
         <div class="catatan">
