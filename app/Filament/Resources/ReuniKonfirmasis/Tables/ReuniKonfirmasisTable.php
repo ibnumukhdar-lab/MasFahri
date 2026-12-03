@@ -20,17 +20,19 @@ class ReuniKonfirmasisTable
         return $table
             ->defaultSort('created_at', 'desc')
             ->columns([
+                TextColumn::make('nama')
+                    ->label('Nama alumni')
+                    ->description(fn (ReuniKonfirmasi $record): string => $record->kode)
+                    ->searchable(['nama', 'kode'])
+                    ->wrap(),
+
                 TextColumn::make('kode')
                     ->label('Kode')
                     ->searchable()
                     ->copyable()
                     ->fontFamily('mono')
-                    ->size('sm'),
-
-                TextColumn::make('nama')
-                    ->label('Nama alumni')
-                    ->searchable()
-                    ->wrap(),
+                    ->size('sm')
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 TextColumn::make('whatsapp')
                     ->label('WhatsApp')
@@ -60,7 +62,8 @@ class ReuniKonfirmasisTable
                 TextColumn::make('created_at')
                     ->label('Konfirmasi')
                     ->dateTime('d M Y H:i')
-                    ->sortable(),
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('angkatan')
