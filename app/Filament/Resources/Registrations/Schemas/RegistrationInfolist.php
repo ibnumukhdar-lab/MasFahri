@@ -28,6 +28,7 @@ class RegistrationInfolist
                         TextEntry::make('nama_siswa')->label('Nama siswa'),
                         TextEntry::make('jenis_kelamin')->label('Jenis kelamin'),
                         TextEntry::make('sekolah_asal')->label('Sekolah asal')->placeholder('-'),
+                        TextEntry::make('kota_asal')->label('Kota asal')->placeholder('-'),
                         TextEntry::make('nama_wali')->label('Nama wali'),
                         TextEntry::make('whatsapp')->label('WhatsApp')->copyable(),
                         TextEntry::make('email')->label('Email')->placeholder('-')->copyable(),

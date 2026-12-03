@@ -44,6 +44,7 @@ class SpmbController extends Controller
             'nama_siswa' => ['required', 'string', 'max:120'],
             'jenis_kelamin' => ['required', 'in:Laki-laki,Perempuan'],
             'sekolah_asal' => ['required', 'string', 'max:150'],
+            'kota_asal' => ['nullable', 'string', 'max:100'],
             'minat_program' => ['required', 'string', 'max:60'],
             'tahun_ajaran' => ['required', 'string', 'max:20', \Illuminate\Validation\Rule::in(self::TAHUN_AJARAN)],
             'whatsapp' => ['required', 'string', 'max:25', function (string $atribut, mixed $nilai, \Closure $gagal) {
@@ -65,6 +66,7 @@ class SpmbController extends Controller
             'nama_siswa' => 'Nama siswa',
             'jenis_kelamin' => 'Jenis kelamin',
             'sekolah_asal' => 'Sekolah asal',
+            'kota_asal' => 'Kota asal',
             'minat_program' => 'Jalur pendaftaran',
             'tahun_ajaran' => 'Tahun ajaran',
             'whatsapp' => 'Nomor WhatsApp wali',

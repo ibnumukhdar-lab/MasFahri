@@ -3,6 +3,7 @@
 use App\Http\Controllers\AlumniCeritaController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DisplayController;
+use App\Http\Controllers\FormulirPanitiaController;
 use App\Http\Controllers\KelulusanController;
 use App\Http\Controllers\KartuPesertaController;
 use App\Http\Controllers\PublicController;
@@ -44,6 +45,10 @@ Route::get('/profil', [AuthController::class, 'profil'])->middleware('auth')->na
 // ---------- template unduhan untuk admin ----------
 Route::get('/template/kelulusan.csv', [TemplateController::class, 'kelulusan'])
     ->middleware('auth')->name('template.kelulusan');
+
+// ---------- panitia melengkapi isian formulir pendaftar ----------
+Route::post('/kelola/pendaftaran-spmb/{registration}/formulir', [FormulirPanitiaController::class, 'simpan'])
+    ->middleware('auth')->name('kelola.formulir.simpan');
 
 // ---------- kartu peserta tes SPMB versi panitia (siap cetak) ----------
 // Panitia membantu pendaftar yang tidak bisa mencetak sendiri / lupa membawa kartu.

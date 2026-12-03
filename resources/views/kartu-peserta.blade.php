@@ -79,16 +79,19 @@
     border-top:1px solid var(--garis);margin-top:10px;padding-top:7px}
   .catatan .kiri{flex:1;min-width:190px}
   .catatan .kanan{color:#94a3b8;text-align:right;white-space:nowrap}
-  .ortu{margin-top:11px;border:1px solid var(--garis);border-top:3px solid var(--navy);border-radius:8px;
-    background:var(--soft);padding:9px 12px}
-  .ortu-kepala{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:5px}
-  .ortu-judul{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--navy)}
-  .ortu-ket{font-size:9.5px;color:var(--redup)}
-  .ortu-isi{display:flex;gap:16px;align-items:center}
-  .ortu-isi .grid{flex:1;grid-template-columns:1fr 1fr;gap:0 16px}
-  .ortu-paraf{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none}
-  .ortu-paraf .label{font-size:8px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#9db2c9;text-align:center}
-  .paraf-ortu{width:132px;height:46px;background:#fff}
+  .peserta{display:flex;flex-direction:column}
+  .gunting{display:flex;align-items:center;gap:10px;color:#8aa0b8;font-size:8.5px;font-weight:800;
+    letter-spacing:.16em;text-transform:uppercase;margin:11px 0}
+  .gunting::before,.gunting::after{content:"";flex:1;border-top:1px dashed #b9cadc}
+  .gunting span{white-space:nowrap}
+  .kepala-kanan{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+  .peran{font-size:8.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+    background:var(--emas);color:#3d3300;border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .wali-isi{display:flex;gap:16px;align-items:center;padding:11px 16px 12px}
+  .wali-isi .grid{flex:1;grid-template-columns:1fr 1fr;gap:0 16px}
+  .wali-paraf{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none}
+  .wali-paraf .label{font-size:8px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#9db2c9;text-align:center}
+  .paraf-wali{width:132px;height:48px;background:#fff}
   .kaki{background:var(--soft);border-top:1px solid var(--garis);padding:6px 16px;
     font-size:10px;color:var(--redup);display:flex;justify-content:space-between;gap:10px}
 
@@ -98,9 +101,9 @@
     body{background:#fff}
     .bar{display:none !important}
     .lembar{display:block;padding:0}
-    .kartu{width:100%;max-width:none;margin:0 0 6mm;border-radius:0;box-shadow:none;
-      break-inside:avoid;page-break-inside:avoid}
-    .kartu:last-child{margin-bottom:0}
+    .kartu{width:100%;max-width:none;margin:0;border-radius:0;box-shadow:none}
+    .peserta{break-inside:avoid;page-break-inside:avoid;margin-bottom:7mm}
+    .peserta:last-child{margin-bottom:0}
   }
   @media (max-width:640px){
     .grid{grid-template-columns:1fr}
@@ -128,103 +131,126 @@
 <div class="lembar">
 @foreach ($daftar as $registrasi)
   @php $kartu = \App\Support\KartuTes::untuk($registrasi); @endphp
-  <section class="kartu">
-    <div class="kepala">
-      <img src="/media/logo/logo-96.png" alt="Logo SMA IT Arafah">
-      <div class="ident">
-        <div class="sekolah">SMA IT ARAFAH BOARDING SCHOOL</div>
-        <div class="jenis">Kartu Peserta Tes Penerimaan Murid Baru</div>
-      </div>
-      <div class="tahun">T.A. {{ $registrasi->tahun_ajaran }}</div>
-    </div>
+  <div class="peserta">
 
-    <div class="isi">
-      <div class="identitas">
-        <div class="identitas-teks">
-          <div class="nama-baris">
-            <div class="nama">{{ $registrasi->nama_siswa }}</div>
-            <div class="nomor">{{ $registrasi->nomor }}</div>
+    {{-- ============ KARTU SISWA — dibawa siswa ============ --}}
+    <section class="kartu kartu-siswa">
+      <div class="kepala">
+        <img src="/media/logo/logo-96.png" alt="Logo SMA IT Arafah">
+        <div class="ident">
+          <div class="sekolah">SMA IT ARAFAH BOARDING SCHOOL</div>
+          <div class="jenis">Kartu Peserta Tes Penerimaan Murid Baru</div>
+        </div>
+        <div class="kepala-kanan">
+          <div class="tahun">T.A. {{ $registrasi->tahun_ajaran }}</div>
+          <div class="peran">Dibawa siswa</div>
+        </div>
+      </div>
+
+      <div class="isi">
+        <div class="identitas">
+          <div class="identitas-teks">
+            <div class="nama-baris">
+              <div class="nama">{{ $registrasi->nama_siswa }}</div>
+              <div class="nomor">{{ $registrasi->nomor }}</div>
+            </div>
+
+            <div class="grid">
+              <div class="baris"><div class="k">Nama wali</div><div class="v">{{ $registrasi->nama_wali ?: '-' }}</div></div>
+              <div class="baris"><div class="k">Jalur</div><div class="v">{{ $registrasi->minat_program ?: 'Reguler' }}</div></div>
+              @php
+                // Cukup tanggal hari tes — rincian tahapan tidak perlu diulang di sini.
+                $hariList = $kartu['jadwalHari']
+                    ->map(fn ($tahapan) => $tahapan->first()?->tanggal)
+                    ->filter();
+                $labelHari = $hariList->isNotEmpty()
+                    ? $hariList->map(fn ($t) => $t->locale('id')->translatedFormat('l, j F Y'))->join(' · ')
+                    : ($kartu['tanggalTes']
+                        ? $kartu['tanggalTes']->locale('id')->translatedFormat('l, j F Y')
+                        : 'Sesuai informasi panitia');
+              @endphp
+              <div class="baris"><div class="k">Gelombang</div><div class="v">{{ $kartu['gelombang']?->nama ?? '-' }}</div></div>
+              <div class="baris"><div class="k">Hari tes</div><div class="v">{{ $labelHari }}</div></div>
+            </div>
           </div>
 
-          <div class="grid">
-            <div class="baris"><div class="k">Nama wali</div><div class="v">{{ $registrasi->nama_wali ?: '-' }}</div></div>
-            <div class="baris"><div class="k">Jalur</div><div class="v">{{ $registrasi->minat_program ?: 'Reguler' }}</div></div>
-            @php
-              // Cukup tanggal hari tes — rincian tahapan tidak perlu diulang di sini.
-              $hariList = $kartu['jadwalHari']
-                  ->map(fn ($tahapan) => $tahapan->first()?->tanggal)
-                  ->filter();
-              $labelHari = $hariList->isNotEmpty()
-                  ? $hariList->map(fn ($t) => $t->locale('id')->translatedFormat('l, j F Y'))->join(' · ')
-                  : ($kartu['tanggalTes']
-                      ? $kartu['tanggalTes']->locale('id')->translatedFormat('l, j F Y')
-                      : 'Sesuai informasi panitia');
-            @endphp
-            <div class="baris"><div class="k">Gelombang</div><div class="v">{{ $kartu['gelombang']?->nama ?? '-' }}</div></div>
-            <div class="baris"><div class="k">Hari tes</div><div class="v">{{ $labelHari }}</div></div>
+          <div class="foto">
+            @if ($kartu['foto'])
+              <img src="{{ $kartu['foto'] }}" alt="Pas foto {{ $registrasi->nama_siswa }}">
+            @else
+              <div class="foto-kosong"><span>Foto</span><span>3 × 4</span></div>
+            @endif
           </div>
         </div>
 
-        <div class="foto">
-          @if ($kartu['foto'])
-            <img src="{{ $kartu['foto'] }}" alt="Pas foto {{ $registrasi->nama_siswa }}">
-          @else
-            <div class="foto-kosong"><span>Foto</span><span>3 × 4</span></div>
-          @endif
+        <div class="blok">
+          <div class="judul judul-paraf">Tahap tes <span>Paraf panitia</span></div>
+          <ol class="tahap">
+            <li><span class="tahap-teks"><b>1.</b> Tes Potensi Akademik <span class="redup-kecil">(CBT, daring)</span></span><span class="paraf"></span></li>
+            <li><span class="tahap-teks"><b>2.</b> Baca Tulis Al-Qur'an <span class="redup-kecil">(praktik)</span></span><span class="paraf"></span></li>
+            <li><span class="tahap-teks"><b>3.</b> Wawancara minat dan bakat</span><span class="paraf"></span></li>
+          </ol>
         </div>
-      </div>
 
-      <div class="blok">
-        <div class="judul judul-paraf">Tahap tes <span>Paraf panitia</span></div>
-        <ol class="tahap">
-          <li><span class="tahap-teks"><b>1.</b> Tes Potensi Akademik <span class="redup-kecil">(CBT, daring)</span></span><span class="paraf"></span></li>
-          <li><span class="tahap-teks"><b>2.</b> Baca Tulis Al-Qur'an <span class="redup-kecil">(praktik)</span></span><span class="paraf"></span></li>
-          <li><span class="tahap-teks"><b>3.</b> Wawancara minat dan bakat</span><span class="paraf"></span></li>
-        </ol>
-      </div>
-
-      <div class="kode">
-        <div class="label">Kode login tes CBT</div>
-        <div class="angka">{{ $kartu['kode'] }}</div>
-        <div class="ket">Masuk di smaitarafah.sch.id/spmb/masuk, lalu buka menu Tes CBT dan masukkan kode ini.</div>
-      </div>
-
-      <div class="catatan">
-        <div class="kiri">
-          Bawa kartu ini saat hadir tes dan tunjukkan kepada panitia.
-          Kotak paraf diisi panitia setelah setiap tahap selesai. Tes CBT hanya bisa dikerjakan satu kali.
+        <div class="kode">
+          <div class="label">Kode login tes CBT</div>
+          <div class="angka">{{ $kartu['kode'] }}</div>
+          <div class="ket">Masuk di smaitarafah.sch.id/spmb/masuk, lalu buka menu Tes CBT dan masukkan kode ini.</div>
         </div>
-        <div class="kanan">
-          Sampit, {{ now()->locale('id')->translatedFormat('j F Y') }}<br>
-          Panitia SPMB
-        </div>
-      </div>
 
-      <div class="ortu">
-        <div class="ortu-kepala">
-          <span class="ortu-judul">Wawancara Orang Tua / Wali</span>
-          <span class="ortu-ket">Paraf diisi panitia setelah wawancara selesai</span>
-        </div>
-        <div class="ortu-isi">
-          <div class="grid">
-            <div class="baris"><div class="k">Nama ayah</div><div class="v">{{ $kartu['ayah'] ?: '-' }}</div></div>
-            <div class="baris"><div class="k">Nama ibu</div><div class="v">{{ $kartu['ibu'] ?: '-' }}</div></div>
-            <div class="baris"><div class="k">Wali</div><div class="v">{{ $kartu['wali'] ?: '-' }}</div></div>
-            <div class="baris"><div class="k">WhatsApp</div><div class="v">{{ $kartu['wa'] ?: '-' }}</div></div>
+        <div class="catatan">
+          <div class="kiri">
+            Bawa kartu ini saat hadir tes dan tunjukkan kepada panitia.
+            Kotak paraf diisi panitia setelah setiap tahap selesai. Tes CBT hanya bisa dikerjakan satu kali.
           </div>
-          <div class="ortu-paraf">
-            <span class="label">Paraf panitia<br>wawancara</span>
-            <span class="paraf paraf-ortu"></span>
+          <div class="kanan">
+            Sampit, {{ now()->locale('id')->translatedFormat('j F Y') }}<br>
+            Panitia SPMB
           </div>
         </div>
       </div>
-    </div>
 
-    <div class="kaki">
-      <span>Dicetak panitia{{ $cetakOleh ? ': '.$cetakOleh : '' }}</span>
-      <span>{{ $registrasi->nomor }} · {{ $registrasi->nama_siswa }}</span>
-    </div>
-  </section>
+      <div class="kaki">
+        <span>Dicetak panitia{{ $cetakOleh ? ': '.$cetakOleh : '' }}</span>
+        <span>{{ $registrasi->nomor }} · {{ $registrasi->nama_siswa }}</span>
+      </div>
+    </section>
+
+    {{-- ============ Garis potong ============ --}}
+    <div class="gunting"><span>✂ Potong di sini</span></div>
+
+    {{-- ============ KARTU WALI — dibawa walis ============ --}}
+    <section class="kartu kartu-wali">
+      <div class="kepala">
+        <img src="/media/logo/logo-96.png" alt="Logo SMA IT Arafah">
+        <div class="ident">
+          <div class="sekolah">SMA IT ARAFAH BOARDING SCHOOL</div>
+          <div class="jenis">Kartu Wali · Wawancara Orang Tua</div>
+        </div>
+        <div class="kepala-kanan">
+          <div class="tahun">T.A. {{ $registrasi->tahun_ajaran }}</div>
+          <div class="peran">Dibawa wali</div>
+        </div>
+      </div>
+
+      <div class="wali-isi">
+        <div class="grid">
+          <div class="baris"><div class="k">Nama ayah</div><div class="v">{{ $kartu['ayah'] ?: '-' }}</div></div>
+          <div class="baris"><div class="k">Nama ibu</div><div class="v">{{ $kartu['ibu'] ?: '-' }}</div></div>
+          <div class="baris"><div class="k">Nama wali</div><div class="v">{{ $kartu['wali'] ?: '-' }}</div></div>
+          <div class="baris"><div class="k">Nama anak</div><div class="v">{{ $registrasi->nama_siswa }}</div></div>
+          <div class="baris"><div class="k">Kota asal</div><div class="v">{{ $kartu['kota'] ?: '-' }}</div></div>
+          <div class="baris"><div class="k">Nomor</div><div class="v">{{ $registrasi->nomor }}</div></div>
+        </div>
+
+        <div class="wali-paraf">
+          <span class="label">Paraf panitia<br>wawancara</span>
+          <span class="paraf paraf-wali"></span>
+        </div>
+      </div>
+    </section>
+
+  </div>
 @endforeach
 </div>
 

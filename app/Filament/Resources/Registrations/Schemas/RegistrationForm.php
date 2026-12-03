@@ -50,6 +50,12 @@ class RegistrationForm
                             ->label('Sekolah asal')
                             ->maxLength(150),
 
+                        TextInput::make('kota_asal')
+                            ->label('Kota asal')
+                            ->maxLength(100)
+                            ->placeholder('mis. Sampit')
+                            ->helperText('Tampil di kartu wali (kartu wawancara orang tua).'),
+
                         Select::make('minat_program')
                             ->label('Jalur pendaftaran')
                             ->options(fn (): array => self::pilihanJalur())

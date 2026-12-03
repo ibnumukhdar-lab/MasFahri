@@ -4,7 +4,7 @@
 
 @php
   $kolPribadi = ['nama_panggilan', 'nisn', 'nik', 'golongan_darah', 'tempat_lahir', 'tanggal_lahir', 'suku_bangsa', 'anak_ke', 'dari_bersaudara', 'alamat_jalan', 'kelurahan', 'kecamatan'];
-  $kolAyah = ['ayah_nama', 'ayah_ttl', 'ayah_pendidikan', 'ayah_pekerjaan', 'ayah_penghasilan', 'ayah_telepon'];
+  $kolAyah = ['alamat_ortu', 'ayah_nama', 'ayah_ttl', 'ayah_pendidikan', 'ayah_pekerjaan', 'ayah_penghasilan', 'ayah_telepon'];
   $kolIbu = ['ibu_nama', 'ibu_ttl', 'ibu_pendidikan', 'ibu_pekerjaan', 'ibu_penghasilan', 'ibu_telepon'];
   $kolOrtu = array_merge($kolAyah, $kolIbu);
   $isiPribadi = collect($kolPribadi)->filter(fn ($k) => filled($formulir->{$k}))->count();
@@ -561,6 +561,7 @@
       </div>
       <div class="sf-badan">
         <div class="sf-grid">
+          <x-spmb-field name="alamat_ortu" label="Alamat tinggal saat ini (orang tua / wali)" note="Alamat tempat tinggal sekarang — boleh sama dengan alamat siswa" :value="old('alamat_ortu', $formulir->alamat_ortu)" req placeholder="Contoh: Jalan Setia Usaha No. 04, Sampit" col="sf-lebar" />
           <x-spmb-field name="ayah_nama" label="Nama lengkap ayah" :value="old('ayah_nama', $formulir->ayah_nama ?: $biodata->nama_ayah)" req placeholder="Sesuai KTP" />
           <x-spmb-field name="ayah_ttl" label="Tempat, tanggal lahir" :value="old('ayah_ttl', $formulir->ayah_ttl)" req placeholder="Contoh: Sampit, 12 Mei 1980" />
           <x-spmb-field name="ayah_pendidikan" label="Pendidikan terakhir" :value="old('ayah_pendidikan', $formulir->ayah_pendidikan)" req placeholder="Contoh: SMA / S1" />

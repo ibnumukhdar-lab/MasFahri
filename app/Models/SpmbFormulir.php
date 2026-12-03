@@ -12,7 +12,7 @@ class SpmbFormulir extends Model
     protected $fillable = [
         'registration_id', 'nama_panggilan', 'nisn', 'nik', 'tempat_lahir', 'tanggal_lahir',
         'golongan_darah', 'suku_bangsa', 'anak_ke', 'dari_bersaudara',
-        'alamat_jalan', 'kelurahan', 'kecamatan',
+        'alamat_jalan', 'kelurahan', 'kecamatan', 'alamat_ortu',
         'ayah_nama', 'ayah_ttl', 'ayah_pendidikan', 'ayah_pekerjaan', 'ayah_penghasilan', 'ayah_telepon',
         'ibu_nama', 'ibu_ttl', 'ibu_pendidikan', 'ibu_pekerjaan', 'ibu_penghasilan', 'ibu_telepon',
         'foto_latar_merah', 'disimpan_pada', 'terkirim_pada',

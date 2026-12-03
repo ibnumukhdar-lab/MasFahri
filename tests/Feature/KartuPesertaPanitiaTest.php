@@ -141,7 +141,8 @@ class KartuPesertaPanitiaTest extends TestCase
             ->assertSee('2 kartu siap cetak')
             ->getContent();
 
-        $this->assertSame(2, substr_count($html, 'class="kartu"'));
+        $this->assertSame(2, substr_count($html, 'class="peserta"'), 'satu blok per peserta');
+        $this->assertSame(4, substr_count($html, 'class="kartu'), 'tiap peserta punya kartu siswa + kartu wali');
         $this->assertNotNull($a->refresh()->kode_tes);
         $this->assertNotNull($b->refresh()->kode_tes);
     }
@@ -210,12 +211,14 @@ class KartuPesertaPanitiaTest extends TestCase
             ->getContent();
 
         $this->assertSame(3, substr_count($html, 'class="paraf"'), 'satu kotak paraf untuk tiap tahap tes');
+        $this->assertSame(1, substr_count($html, 'class="paraf paraf-wali"'), 'kartu wali punya kotak paraf sendiri');
     }
 
     /** @test */
-    public function kartu_memuat_identitas_orang_tua_dan_paraf_wawancara(): void
+    public function kartu_terpisah_untuk_siswa_dan_wali_dengan_garis_gunting(): void
     {
         $r = $this->pendaftar('SPMB-2027-8112', 'Lukman Uji');
+        $r->update(['kota_asal' => 'Sampit']);
 
         \App\Models\SpmbFormulir::create([
             'registration_id' => $r->id,
@@ -226,14 +229,23 @@ class KartuPesertaPanitiaTest extends TestCase
         $html = $this->actingAs($this->panitia())
             ->get('/kartu-peserta/'.$r->id)
             ->assertOk()
-            ->assertSee('Wawancara Orang Tua')
+            ->assertSee('Dibawa siswa')
+            ->assertSee('Dibawa wali')
+            ->assertSee('Potong di sini')
+            // kartu wali memuat: nama ortu, nama wali, nama anak, kota asal
             ->assertSee('Bapak Uji')
             ->assertSee('Ibu Uji')
-            ->assertSee('Paraf panitia')
-            ->assertSee('paraf-ortu', false)
+            ->assertSee('Nama wali')
+            ->assertSee('Nama anak')
+            ->assertSee('Lukman Uji')
+            ->assertSee('Kota asal')
+            ->assertSee('Sampit')
+            ->assertSee('paraf-wali', false)
             ->getContent();
 
-        $this->assertSame(4, substr_count($html, 'class="paraf'), '3 paraf tahap tes + 1 paraf wawancara orang tua');
+        $this->assertSame(1, substr_count($html, 'class="peserta"'));
+        $this->assertSame(2, substr_count($html, 'class="kartu'));
+        $this->assertSame(4, substr_count($html, 'class="paraf'), '3 paraf tahap tes + 1 paraf wali');
     }
 
     /** @test */
@@ -248,5 +260,6 @@ class KartuPesertaPanitiaTest extends TestCase
             ->getContent();
 
         $this->assertSame(3, substr_count($html, 'class="paraf"'));
+        $this->assertSame(1, substr_count($html, 'class="paraf paraf-wali"'));
     }
 }

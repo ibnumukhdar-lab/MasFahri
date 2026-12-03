@@ -18,7 +18,7 @@ class KelengkapanFormulir
         'suku_bangsa', 'anak_ke', 'dari_bersaudara', 'alamat_jalan', 'kelurahan', 'kecamatan',
     ];
 
-    public const AYAH = ['ayah_nama', 'ayah_ttl', 'ayah_pendidikan', 'ayah_pekerjaan', 'ayah_penghasilan', 'ayah_telepon'];
+    public const AYAH = ['alamat_ortu', 'ayah_nama', 'ayah_ttl', 'ayah_pendidikan', 'ayah_pekerjaan', 'ayah_penghasilan', 'ayah_telepon'];
 
     public const IBU = ['ibu_nama', 'ibu_ttl', 'ibu_pendidikan', 'ibu_pekerjaan', 'ibu_penghasilan', 'ibu_telepon'];
 
@@ -35,6 +35,7 @@ class KelengkapanFormulir
         'alamat_jalan' => 'Alamat (jalan/dusun)',
         'kelurahan' => 'Kelurahan/Desa',
         'kecamatan' => 'Kecamatan',
+        'alamat_ortu' => 'Alamat tinggal orang tua/wali',
         'ayah_nama' => 'Nama ayah',
         'ayah_ttl' => 'Tempat, tanggal lahir ayah',
         'ayah_pendidikan' => 'Pendidikan ayah',

@@ -149,7 +149,7 @@ class PendaftaranPanitiaTest extends TestCase
         $this->get($url)
             ->assertOk()
             ->assertSee('Kelengkapan data')
-            ->assertSee('Formulir 3 dari 25 kolom terisi')
+            ->assertSee('Formulir 3 dari 26 kolom terisi')
             ->assertSee('12%')
             ->assertSee('Pekerjaan ayah');
     }
@@ -168,7 +168,7 @@ class PendaftaranPanitiaTest extends TestCase
         ]);
 
         Livewire::test(ListRegistrations::class)
-            ->assertSee('3/25 · 12%')
+            ->assertSee('3/26 · 12%')
             ->assertSee(RegistrationResource::getUrl('kelengkapan', ['record' => $r]));
     }
 }

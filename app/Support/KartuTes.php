@@ -54,7 +54,7 @@ class KartuTes
             'ayah' => $ayah,
             'ibu' => $ibu,
             'wali' => $registrasi->nama_wali,
-            'wa' => $registrasi->whatsapp,
+            'kota' => $registrasi->kota_asal,
         ];
     }
 }

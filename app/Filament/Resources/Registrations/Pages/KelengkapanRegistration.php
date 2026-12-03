@@ -48,6 +48,12 @@ class KelengkapanRegistration extends Page
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('isi_formulir')
+                ->label('Lengkapi isian formulir')
+                ->icon('heroicon-o-clipboard-document-check')
+                ->color('success')
+                ->url(fn (): string => RegistrationResource::getUrl('kelengkapan', ['record' => $this->pendaftar]).'#ubah-formulir'),
+
             Action::make('ubah')
                 ->label('Ubah data pendaftar')
                 ->icon('heroicon-o-pencil-square')

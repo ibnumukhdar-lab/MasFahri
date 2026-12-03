@@ -334,6 +334,7 @@
           <option value="">— Pilih —</option><option @selected(old('jenis_kelamin') === 'Laki-laki')>Laki-laki</option><option @selected(old('jenis_kelamin') === 'Perempuan')>Perempuan</option>
         </select></div>
       <div><label class="block mb-1.5 font-medium text-navy">Sekolah Asal <span class="text-rose-600">*</span></label><input name="sekolah_asal" value="{{ old('sekolah_asal') }}" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5"></div>
+      <div><label class="block mb-1.5 font-medium text-navy">Kota Asal</label><input name="kota_asal" value="{{ old('kota_asal') }}" maxlength="100" placeholder="mis. Sampit" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5"><p class="text-[12px] text-slate-500 mt-1.5">Boleh dikosongkan — panitia bisa melengkapinya.</p></div>
       <div><label class="block mb-1.5 font-medium text-navy">Jalur Pendaftaran <span class="text-rose-600">*</span></label>
         <select name="minat_program" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-600">
           <option value="">— Pilih jalur —</option>

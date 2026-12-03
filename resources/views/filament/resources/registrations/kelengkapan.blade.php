@@ -73,6 +73,28 @@
 .kl-kurang b{display:block;width:100%;font-size:11.5px;color:#8494a7;font-weight:700;margin-bottom:2px}
 .kl-tag{font-size:11px;font-weight:700;background:#fef3c7;color:#92400e;border-radius:999px;padding:3px 9px}
 
+.kl-form-wrap{padding:12px 16px 16px}
+.kl-ok{background:#ecfdf5;border:1px solid #a7f3d0;color:#047857;border-radius:11px;padding:9px 12px;
+  font-size:12.5px;font-weight:700;margin-bottom:10px}
+.kl-galat{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:11px;padding:9px 12px;
+  font-size:12px;margin-bottom:10px}
+.kl-galat ul{margin:6px 0 0;padding-left:18px}
+.kl-form-judul{font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#8494a7;
+  margin:14px 0 7px}
+.kl-form-judul:first-of-type{margin-top:0}
+.kl-form-grid{display:grid;grid-template-columns:1fr;gap:9px}
+.kl-field{display:flex;flex-direction:column;gap:4px;font-size:11.5px;font-weight:700;color:#5b7691}
+.kl-field.lebar{grid-column:1 / -1}
+.kl-field input,.kl-field select,.kl-field textarea{width:100%;border:1px solid #dfe7f1;border-radius:9px;
+  padding:8px 10px;font-size:12.5px;font-weight:500;color:#0f172a;background:#fff;font-family:inherit}
+.kl-field input:focus,.kl-field select:focus,.kl-field textarea:focus{outline:none;border-color:#1f3a5f;
+  box-shadow:0 0 0 3px rgba(31,58,95,.10)}
+.kl-form-kaki{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:13px;
+  border-top:1px solid #eef3f9;padding-top:12px}
+.kl-form-kaki button{background:#1f3a5f;color:#fff;border:0;border-radius:11px;padding:10px 18px;
+  font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit}
+.kl-form-kaki small{font-size:11px;color:#8494a7}
+
 .kl-aksi{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .kl-aksi a{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;text-decoration:none;
   border-radius:11px;padding:10px 15px;border:1px solid #dfe7f1;color:#1f3a5f;background:#fff}
@@ -80,6 +102,7 @@
 
 @media(min-width:720px){
   .kl-kubis{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .kl-form-grid{grid-template-columns:1fr 1fr}
 }
 @media(max-width:560px){
   .kl-kepala{padding:16px 15px}
@@ -206,6 +229,89 @@
       <div class="kl-kurang"><b>Semua kolom formulir sudah terisi. Siap dilanjutkan ke tahap tes.</b></div>
     </div>
   @endif
+
+  {{-- ============ form lengkapi / betulkan isian (panitia) ============ --}}
+  <div class="kl-kartu" id="ubah-formulir" style="scroll-margin-top:80px">
+    <div class="kl-judul"><h2>Lengkapi / betulkan isian formulir</h2><span>diisi panitia</span></div>
+    <div class="kl-form-wrap">
+      @if (session('sukses'))
+        <div class="kl-ok">{{ session('sukses') }}</div>
+      @endif
+      @if ($errors->any())
+        <div class="kl-galat">
+          <b>{{ count($errors) }} isian perlu diperiksa:</b>
+          <ul>@foreach ($errors->all() as $galat)<li>{{ $galat }}</li>@endforeach</ul>
+        </div>
+      @endif
+
+      <form method="POST" action="{{ route('kelola.formulir.simpan', $r) }}" enctype="multipart/form-data" class="kl-form">
+        @csrf
+        @php
+          $nilai = function (string $k) use ($formulir) {
+              if (old($k) !== null) {
+                  return old($k);
+              }
+              if ($k === 'tanggal_lahir') {
+                  return $formulir?->tanggal_lahir?->format('Y-m-d');
+              }
+              return $formulir?->{$k};
+          };
+          $pilihan = [
+              'golongan_darah' => ['A' => 'A', 'B' => 'B', 'AB' => 'AB', 'O' => 'O', '-' => '-'],
+              'ayah_penghasilan' => \App\Support\KelengkapanFormulir::PENGHASILAN_LABEL,
+              'ibu_penghasilan' => \App\Support\KelengkapanFormulir::PENGHASILAN_LABEL,
+          ];
+          $teksPanjang = ['alamat_jalan', 'alamat_ortu'];
+        @endphp
+
+        @foreach ([
+            ['Biodata siswa', $pribadi],
+            ['Data ayah & alamat tinggal saat ini', $ayah],
+            ['Data ibu', $ibu],
+        ] as [$judulForm, $kolomForm])
+          <p class="kl-form-judul">{{ $judulForm }}</p>
+          <div class="kl-form-grid">
+            @foreach ($kolomForm as $k)
+              <label class="kl-field {{ in_array($k, $teksPanjang, true) ? 'lebar' : '' }}">
+                <span>{{ \App\Support\KelengkapanFormulir::label($k) }}</span>
+                @if (isset($pilihan[$k]))
+                  <select name="{{ $k }}">
+                    <option value="">— pilih —</option>
+                    @foreach ($pilihan[$k] as $nilaiOpsi => $teksOpsi)
+                      <option value="{{ $nilaiOpsi }}" @selected((string) $nilai($k) === (string) $nilaiOpsi)>{{ $teksOpsi }}</option>
+                    @endforeach
+                  </select>
+                @elseif (in_array($k, $teksPanjang, true))
+                  <textarea name="{{ $k }}" rows="2">{{ $nilai($k) }}</textarea>
+                @elseif ($k === 'tanggal_lahir')
+                  <input type="date" name="{{ $k }}" value="{{ $nilai($k) }}">
+                @elseif (in_array($k, ['anak_ke', 'dari_bersaudara'], true))
+                  <input type="number" min="1" name="{{ $k }}" value="{{ $nilai($k) }}">
+                @elseif (in_array($k, ['nisn', 'nik'], true))
+                  <input type="text" inputmode="numeric" maxlength="{{ $k === 'nisn' ? 10 : 16 }}" name="{{ $k }}" value="{{ $nilai($k) }}">
+                @else
+                  <input type="text" name="{{ $k }}" value="{{ $nilai($k) }}">
+                @endif
+              </label>
+            @endforeach
+          </div>
+        @endforeach
+
+        <p class="kl-form-judul">Pas foto latar merah</p>
+        <div class="kl-form-grid">
+          <label class="kl-field lebar">
+            <span>Ganti / unggah pas foto (boleh dikosongkan)</span>
+            <input type="file" name="foto" accept="image/*">
+          </label>
+        </div>
+
+        <div class="kl-form-kaki">
+          <button type="submit">Simpan isian formulir</button>
+          <small>Perubahan langsung tersimpan sebagai isian formulir pendaftar.</small>
+        </div>
+      </form>
+    </div>
+  </div>
 
   {{-- ============ aksi ============ --}}
   <div class="kl-aksi">
