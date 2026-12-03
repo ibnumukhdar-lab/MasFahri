@@ -7,6 +7,7 @@ use App\Http\Controllers\FormulirPanitiaController;
 use App\Http\Controllers\KelulusanController;
 use App\Http\Controllers\KartuPesertaController;
 use App\Http\Controllers\PublicController;
+use App\Http\Controllers\ReuniAlumniController;
 use App\Http\Controllers\SpmbController;
 use App\Http\Controllers\TemplateController;
 use Illuminate\Support\Facades\Route;
@@ -69,6 +70,13 @@ Route::get('/alumni-cerita/{slug}', [AlumniCeritaController::class, 'show'])->na
 
     Route::get('/alumni-cerita/sunting/{token}', [AlumniCeritaController::class, 'sunting'])->name('alumni.cerita.sunting');
 Route::post('/alumni-cerita/sunting/{token}', [AlumniCeritaController::class, 'perbarui'])->name('alumni.cerita.perbarui');
+// ---------- konfirmasi kehadiran reuni alumni ----------
+Route::get('/reuni-alumni', [ReuniAlumniController::class, 'index'])->name('reuni.index');
+Route::post('/reuni-alumni', [ReuniAlumniController::class, 'simpan'])->middleware('throttle:10,1')->name('reuni.simpan');
+Route::get('/reuni-alumni/{kode}/kalender.ics', [ReuniAlumniController::class, 'kalender'])->name('reuni.kalender');
+Route::get('/reuni-alumni/{kode}', [ReuniAlumniController::class, 'kartu'])->name('reuni.kartu');
+Route::get('/kelola/reuni-alumni/unduh.csv', [ReuniAlumniController::class, 'csv'])->middleware('auth')->name('reuni.csv');
+
 // ---------- alamat lama WordPress: dialihkan permanen (301) ----------
 foreach (config('smaita.alihkan', []) as $lama => $tujuan) {
     Route::permanentRedirect('/' . $lama, $tujuan);
