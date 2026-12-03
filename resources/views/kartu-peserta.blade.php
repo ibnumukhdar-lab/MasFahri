@@ -79,6 +79,16 @@
     border-top:1px solid var(--garis);margin-top:10px;padding-top:7px}
   .catatan .kiri{flex:1;min-width:190px}
   .catatan .kanan{color:#94a3b8;text-align:right;white-space:nowrap}
+  .ortu{margin-top:11px;border:1px solid var(--garis);border-top:3px solid var(--navy);border-radius:8px;
+    background:var(--soft);padding:9px 12px}
+  .ortu-kepala{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:5px}
+  .ortu-judul{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--navy)}
+  .ortu-ket{font-size:9.5px;color:var(--redup)}
+  .ortu-isi{display:flex;gap:16px;align-items:center}
+  .ortu-isi .grid{flex:1;grid-template-columns:1fr 1fr;gap:0 16px}
+  .ortu-paraf{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none}
+  .ortu-paraf .label{font-size:8px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#9db2c9;text-align:center}
+  .paraf-ortu{width:132px;height:46px;background:#fff}
   .kaki{background:var(--soft);border-top:1px solid var(--garis);padding:6px 16px;
     font-size:10px;color:var(--redup);display:flex;justify-content:space-between;gap:10px}
 
@@ -105,7 +115,7 @@
 <div class="bar">
   <b>Kartu peserta tes SPMB</b>
   <div class="ket">
-    {{ $daftar->count() }} kartu siap cetak · ukuran A4
+    {{ $daftar->count() }} kartu siap cetak · satu lembar A4 per peserta
     <span>Tekan Cetak, lalu pilih "Save as PDF" bila ingin menyimpan berkasnya.</span>
   </div>
   <button type="button" class="tombol cetak" onclick="window.print()">
@@ -187,6 +197,25 @@
         <div class="kanan">
           Sampit, {{ now()->locale('id')->translatedFormat('j F Y') }}<br>
           Panitia SPMB
+        </div>
+      </div>
+
+      <div class="ortu">
+        <div class="ortu-kepala">
+          <span class="ortu-judul">Wawancara Orang Tua / Wali</span>
+          <span class="ortu-ket">Paraf diisi panitia setelah wawancara selesai</span>
+        </div>
+        <div class="ortu-isi">
+          <div class="grid">
+            <div class="baris"><div class="k">Nama ayah</div><div class="v">{{ $kartu['ayah'] ?: '-' }}</div></div>
+            <div class="baris"><div class="k">Nama ibu</div><div class="v">{{ $kartu['ibu'] ?: '-' }}</div></div>
+            <div class="baris"><div class="k">Wali</div><div class="v">{{ $kartu['wali'] ?: '-' }}</div></div>
+            <div class="baris"><div class="k">WhatsApp</div><div class="v">{{ $kartu['wa'] ?: '-' }}</div></div>
+          </div>
+          <div class="ortu-paraf">
+            <span class="label">Paraf panitia<br>wawancara</span>
+            <span class="paraf paraf-ortu"></span>
+          </div>
         </div>
       </div>
     </div>

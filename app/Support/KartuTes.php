@@ -37,12 +37,24 @@ class KartuTes
             ? '/media/'.$registrasi->formulir->foto_latar_merah
             : (filled($registrasi->biodata?->foto) ? '/media/'.$registrasi->biodata->foto : null);
 
+        // Identitas orang tua untuk bagian wawancara (formulir dulu, cadangan biodata).
+        $ayah = filled($registrasi->formulir?->ayah_nama)
+            ? $registrasi->formulir->ayah_nama
+            : $registrasi->biodata?->nama_ayah;
+        $ibu = filled($registrasi->formulir?->ibu_nama)
+            ? $registrasi->formulir->ibu_nama
+            : $registrasi->biodata?->nama_ibu;
+
         return [
             'kode' => $registrasi->pastikanKodeTes(),
             'gelombang' => $gelombang,
             'jadwalHari' => $jadwalHari,
             'tanggalTes' => $tanggalJadwal ?? $tanggalPaket,
             'foto' => $foto,
+            'ayah' => $ayah,
+            'ibu' => $ibu,
+            'wali' => $registrasi->nama_wali,
+            'wa' => $registrasi->whatsapp,
         ];
     }
 }

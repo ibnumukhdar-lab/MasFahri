@@ -213,6 +213,30 @@ class KartuPesertaPanitiaTest extends TestCase
     }
 
     /** @test */
+    public function kartu_memuat_identitas_orang_tua_dan_paraf_wawancara(): void
+    {
+        $r = $this->pendaftar('SPMB-2027-8112', 'Lukman Uji');
+
+        \App\Models\SpmbFormulir::create([
+            'registration_id' => $r->id,
+            'ayah_nama' => 'Bapak Uji',
+            'ibu_nama' => 'Ibu Uji',
+        ]);
+
+        $html = $this->actingAs($this->panitia())
+            ->get('/kartu-peserta/'.$r->id)
+            ->assertOk()
+            ->assertSee('Wawancara Orang Tua')
+            ->assertSee('Bapak Uji')
+            ->assertSee('Ibu Uji')
+            ->assertSee('Paraf panitia')
+            ->assertSee('paraf-ortu', false)
+            ->getContent();
+
+        $this->assertSame(4, substr_count($html, 'class="paraf'), '3 paraf tahap tes + 1 paraf wawancara orang tua');
+    }
+
+    /** @test */
     public function foto_yang_belum_diunggah_memakai_bingkai_kosong(): void
     {
         $r = $this->pendaftar('SPMB-2027-8111', 'Kiki Uji');

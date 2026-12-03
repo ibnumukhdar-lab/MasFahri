@@ -9,6 +9,6 @@
     Buka halaman cetak
   </a>
   <p style="margin:0;font-size:12px;color:#94a3b8">
-    Satu lembar A4 memuat 2 kartu. Untuk arsip, pilih “Save as PDF” di jendela cetak.
+    Satu lembar A4 untuk satu peserta (kartu siswa + bagian wawancara orang tua). Untuk arsip, pilih “Save as PDF” di jendela cetak.
   </p>
 </div>
