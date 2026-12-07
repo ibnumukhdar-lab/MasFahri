@@ -33,6 +33,7 @@ class PesertaGelombangTest extends TestCase
 
         Filament::setCurrentPanel(Filament::getPanel('kelola'));
         Registration::lupakanCacheJadwal();
+        \Illuminate\Support\Facades\Storage::fake('media');
         \App\Support\PesertaTes::lupakanCache();
 
         // Migrasi 2026_11_28_100000 men-seed 2 gelombang 2027/2028; bersihkan dulu
