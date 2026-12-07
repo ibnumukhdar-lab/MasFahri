@@ -68,6 +68,8 @@
 .kl-bingkai .kosong-teks{font-size:10.5px;font-weight:700;color:#b91c1c;text-align:center;padding:6px}
 .kl-foto-ket{font-size:12px;color:#5b7691;line-height:1.55}
 .kl-foto-ket b{display:block;font-size:12.5px;color:#243b53;margin-bottom:3px}
+.kl-jejak{display:block;margin-top:6px;font-size:11.5px;font-weight:700;color:#1d4ed8;
+  background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:4px 8px}
 
 .kl-kurang{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px 16px}
 .kl-kurang b{display:block;width:100%;font-size:11.5px;color:#8494a7;font-weight:700;margin-bottom:2px}
@@ -76,6 +78,9 @@
 .kl-form-wrap{padding:12px 16px 16px}
 .kl-ok{background:#ecfdf5;border:1px solid #a7f3d0;color:#047857;border-radius:11px;padding:9px 12px;
   font-size:12.5px;font-weight:700;margin-bottom:10px}
+.kl-wa{display:inline-block;margin-top:7px;background:#128c7e;color:#fff;text-decoration:none;
+  border-radius:9px;padding:7px 12px;font-size:12px;font-weight:800}
+.kl-wa:hover{background:#0e7568}
 .kl-galat{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:11px;padding:9px 12px;
   font-size:12px;margin-bottom:10px}
 .kl-galat ul{margin:6px 0 0;padding-left:18px}
@@ -93,7 +98,8 @@
   border-top:1px solid #eef3f9;padding-top:12px}
 .kl-form-kaki button{background:#1f3a5f;color:#fff;border:0;border-radius:11px;padding:10px 18px;
   font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit}
-.kl-form-kaki small{font-size:11px;color:#8494a7}
+.kl-form-kaki button.sekunder{background:#fff;color:#1f3a5f;border:1px solid #dfe7f1}
+.kl-form-kaki small{font-size:11px;color:#8494a7;flex:1 1 240px;line-height:1.5}
 
 .kl-aksi{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .kl-aksi a{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;text-decoration:none;
@@ -163,11 +169,15 @@
       <div class="kl-foto-ket">
         <b>Ukuran 3 × 4, latar merah</b>
         @if ($formulir?->terkirim_pada)
-          Formulir diserahkan {{ $formulir->terkirim_pada->locale('id')->translatedFormat('j F Y · H.i') }}.
+          Diserahkan {{ $formulir->terkirim_pada->locale('id')->translatedFormat('j F Y · H.i') }}
+          {{ $formulir->diserahkan_panitia ? 'oleh PANITIA' : 'oleh pendaftar sendiri' }}.
         @elseif ($formulir?->disimpan_pada)
           Masih draf — terakhir disimpan {{ $formulir->disimpan_pada->locale('id')->translatedFormat('j F Y · H.i') }}.
         @else
           Pendaftar belum mulai mengisi formulir.
+        @endif
+        @if ($formulir?->jejak_petugas)
+          <span class="kl-jejak">Terakhir diisi panitia: {{ $formulir->jejak_petugas }}</span>
         @endif
       </div>
     </div>
@@ -225,8 +235,13 @@
     </div>
   @else
     <div class="kl-kartu">
-      <div class="kl-judul"><h2>Formulir lengkap</h2><span>25/25 kolom</span></div>
-      <div class="kl-kurang"><b>Semua kolom formulir sudah terisi. Siap dilanjutkan ke tahap tes.</b></div>
+      <div class="kl-judul"><h2>Formulir lengkap</h2><span>{{ $ringkas['total'] }}/{{ $ringkas['total'] }} kolom</span></div>
+      <div class="kl-kurang">
+        <b>
+          Semua kolom formulir sudah terisi.
+          {{ $formulir?->terkirim_pada ? 'Formulir sudah diserahkan.' : 'Belum diserahkan — tekan “Simpan & serahkan” di bawah supaya pendaftar masuk Tahap tes.' }}
+        </b>
+      </div>
     </div>
   @endif
 
@@ -235,7 +250,15 @@
     <div class="kl-judul"><h2>Lengkapi / betulkan isian formulir</h2><span>diisi panitia</span></div>
     <div class="kl-form-wrap">
       @if (session('sukses'))
-        <div class="kl-ok">{{ session('sukses') }}</div>
+        <div class="kl-ok">
+          {{ session('sukses') }}
+          @if ($formulir?->terkirim_pada && \App\Support\PesanWa::valid($r->whatsapp))
+            <a class="kl-wa" target="_blank" rel="noopener"
+               href="{{ \App\Support\PesanWa::tautan($r->whatsapp, \App\Support\PesanWa::pesanFormulirDilengkapi($r)) }}">
+              Kirim WhatsApp pemberitahuan ke wali
+            </a>
+          @endif
+        </div>
       @endif
       @if ($errors->any())
         <div class="kl-galat">
@@ -306,8 +329,14 @@
         </div>
 
         <div class="kl-form-kaki">
-          <button type="submit">Simpan isian formulir</button>
-          <small>Perubahan langsung tersimpan sebagai isian formulir pendaftar.</small>
+          <button type="submit" name="aksi" value="simpan" class="sekunder">Simpan draf</button>
+          <button type="submit" name="aksi" value="serahkan"
+                  onclick="return confirm('Serahkan formulir ini atas nama pendaftar? Semua kolom wajib terisi + pas foto. Status pendaftar akan pindah ke Tahap tes dan kode tes langsung terbit.');">
+            Simpan &amp; serahkan
+          </button>
+          <small><b>Simpan draf</b> untuk isian yang belum lengkap (foto boleh menyusul).
+            <b>Simpan &amp; serahkan</b> menuntaskan formulir atas nama wali — pendaftar langsung masuk Tahap tes,
+            jadi wali tidak perlu login lagi. Jejak pengisi (nama panitia + waktu) tercatat otomatis.</small>
         </div>
       </form>
     </div>

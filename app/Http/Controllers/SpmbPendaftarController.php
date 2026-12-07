@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Registration;
 use App\Models\SpmbBiodata;
+use App\Support\FormulirSpmb;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -223,90 +224,20 @@ class SpmbPendaftarController extends Controller
 
         // Dua mode: "simpan" = draf (boleh sebagian, mis. foto belum siap),
         // "serahkan" = formulir wajib lengkap semua + pas foto → final.
+        // Aturan validasi & langkah finalnya satu sumber: App\Support\FormulirSpmb
+        // (dipakai juga oleh panitia yang mengisi untuk wali yang gagap teknologi).
         $serahkan = $request->input('aksi') === 'serahkan';
 
-        $aturan = [
-            'nama_panggilan' => ['nullable', 'string', 'max:100'],
-            'nisn' => ['nullable', 'digits:10'],
-            'nik' => ['nullable', 'digits:16'],
-            'tempat_lahir' => ['nullable', 'string', 'max:100'],
-            'tanggal_lahir' => ['nullable', 'date'],
-            'golongan_darah' => ['nullable', 'in:A,B,AB,O,-'],
-            'suku_bangsa' => ['nullable', 'string', 'max:80'],
-            'anak_ke' => ['nullable', 'integer', 'min:1', 'max:20'],
-            'dari_bersaudara' => ['nullable', 'integer', 'min:1', 'max:30'],
-            'alamat_jalan' => ['nullable', 'string', 'max:255'],
-            'kelurahan' => ['nullable', 'string', 'max:100'],
-            'kecamatan' => ['nullable', 'string', 'max:100'],
-            'alamat_ortu' => ['nullable', 'string', 'max:500'],
-            'ayah_nama' => ['nullable', 'string', 'max:120'],
-            'ayah_ttl' => ['nullable', 'string', 'max:150'],
-            'ayah_pendidikan' => ['nullable', 'string', 'max:60'],
-            'ayah_pekerjaan' => ['nullable', 'string', 'max:120'],
-            'ayah_penghasilan' => ['nullable', 'in:<2jt,2-5jt,>5jt'],
-            'ayah_telepon' => ['nullable', 'string', 'max:25'],
-            'ibu_nama' => ['nullable', 'string', 'max:120'],
-            'ibu_ttl' => ['nullable', 'string', 'max:150'],
-            'ibu_pendidikan' => ['nullable', 'string', 'max:60'],
-            'ibu_pekerjaan' => ['nullable', 'string', 'max:120'],
-            'ibu_penghasilan' => ['nullable', 'in:<2jt,2-5jt,>5jt'],
-            'ibu_telepon' => ['nullable', 'string', 'max:25'],
-            'foto' => ['nullable', 'image', 'max:4096'],
-        ];
-
-        if ($serahkan) {
-            foreach ($aturan as $kolom => $r) {
-                if ($kolom !== 'foto') {
-                    $aturan[$kolom][0] = 'required';
-                }
-            }
-        }
-
-        $data = $request->validate($aturan, [
-            'required' => ':attribute wajib diisi.',
-            'nisn.digits' => 'NISN harus 10 angka.',
-            'nik.digits' => 'NIK harus 16 angka.',
-            'golongan_darah.in' => 'Pilih golongan darah yang tersedia.',
-            'penghasilan.in' => 'Pilih rentang penghasilan.',
-            'tanggal_lahir.date' => 'Tanggal lahir tidak valid.',
-            'foto.image' => 'Pas foto harus berupa gambar (JPG/PNG/WEBP).',
-            'foto.max' => 'Ukuran pas foto maksimal 4 MB.',
-        ], [
-            'nama_panggilan' => 'Nama panggilan',
-            'nisn' => 'NISN',
-            'nik' => 'NIK',
-            'tempat_lahir' => 'Tempat lahir',
-            'tanggal_lahir' => 'Tanggal lahir',
-            'golongan_darah' => 'Golongan darah',
-            'suku_bangsa' => 'Suku bangsa',
-            'anak_ke' => 'Anak ke-',
-            'dari_bersaudara' => 'Jumlah bersaudara',
-            'alamat_jalan' => 'Alamat jalan',
-            'kelurahan' => 'Kelurahan/desa',
-            'kecamatan' => 'Kecamatan',
-            'alamat_ortu' => 'Alamat tinggal orang tua/wali',
-            'ayah_nama' => 'Nama ayah',
-            'ayah_ttl' => 'Tempat tanggal lahir ayah',
-            'ayah_pendidikan' => 'Pendidikan ayah',
-            'ayah_pekerjaan' => 'Pekerjaan ayah',
-            'ayah_penghasilan' => 'Penghasilan ayah',
-            'ayah_telepon' => 'Telepon ayah',
-            'ibu_nama' => 'Nama ibu',
-            'ibu_ttl' => 'Tempat tanggal lahir ibu',
-            'ibu_pendidikan' => 'Pendidikan ibu',
-            'ibu_pekerjaan' => 'Pekerjaan ibu',
-            'ibu_penghasilan' => 'Penghasilan ibu',
-            'ibu_telepon' => 'Telepon ibu',
-        ]);
+        $data = $request->validate(
+            FormulirSpmb::aturan($serahkan),
+            FormulirSpmb::PESAN,
+            FormulirSpmb::ATRIBUT,
+        );
 
         $formulir = $registrasi->formulir()->firstOrCreate([]);
 
         if ($request->hasFile('foto')) {
-            $berkas = $request->file('foto');
-            $nama = 'spmb-formulir/' . $registrasi->nomor . '-' . \Illuminate\Support\Str::random(6) . '.'
-                . strtolower($berkas->getClientOriginalExtension() ?: 'jpg');
-            Storage::disk('media')->put($nama, file_get_contents($berkas->getRealPath()));
-            $data['foto_latar_merah'] = $nama;
+            $data['foto_latar_merah'] = FormulirSpmb::simpanFoto($registrasi, $request->file('foto'));
         }
         unset($data['foto']);
 
@@ -323,29 +254,9 @@ class SpmbPendaftarController extends Controller
             return back()->withErrors(['foto' => 'Pas foto latar merah wajib diunggah sebelum formulir diserahkan.'])->withInput();
         }
 
-        $data['terkirim_pada'] = now();
-        $formulir->update($data);
+        $data['diserahkan_oleh'] = 'pendaftar';
 
-        // Selaraskan field yang tumpang-tindih ke biodata (kartu tes & kelengkapan ikut terisi).
-        $registrasi->biodata()->updateOrCreate([], array_filter([
-            'nik' => $data['nik'],
-            'nisn' => $data['nisn'],
-            'tempat_lahir' => $data['tempat_lahir'],
-            'tanggal_lahir' => $data['tanggal_lahir'],
-            'alamat' => trim($data['alamat_jalan'] . ', Kel. ' . $data['kelurahan'] . ', Kec. ' . $data['kecamatan']),
-            'anak_ke' => $data['anak_ke'],
-            'jumlah_saudara' => $data['dari_bersaudara'],
-            'nama_ayah' => $data['ayah_nama'],
-            'pekerjaan_ayah' => $data['ayah_pekerjaan'],
-            'nama_ibu' => $data['ibu_nama'],
-            'pekerjaan_ibu' => $data['ibu_pekerjaan'],
-        ], fn ($v) => $v !== null && $v !== ''));
-
-        // Formulir lengkap → otomatis pindah ke tahap tes + kode tes terbit.
-        if (in_array($registrasi->status, ['dihubungi', 'lengkapi_formulir'], true)) {
-            $registrasi->update(['status' => 'tes']);
-            $registrasi->pastikanKodeTes();
-        }
+        FormulirSpmb::serahkan($registrasi, $formulir, $data);
 
         return back()->with('sukses', 'Formulir diserahkan — Anda otomatis masuk Tahap tes. Kartu tes & kode CBT sudah bisa dibuka di halaman ini.');
     }

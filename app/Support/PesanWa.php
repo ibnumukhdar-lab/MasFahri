@@ -87,4 +87,23 @@ class PesanWa
             .'Kode akun: '.$r->nomor.' · Kata sandi: '.($r->whatsapp ?: '(nomor WhatsApp terdaftar)')."\n\n"
             .'Terima kasih.';
     }
+
+    /**
+     * Pesan setelah PANITIA menuntaskan/menyerahkan formulir atas nama wali
+     * (dipakai untuk wali yang gagap teknologi): beri tahu bahwa isian sudah beres,
+     * pendaftar masuk Tahap tes, dan tunjukkan kartu tesnya.
+     */
+    public static function pesanFormulirDilengkapi(Registration $r): string
+    {
+        $r->loadMissing('formulir');
+        $kode = $r->kode_tes ? "Kode tes CBT: {$r->kode_tes}\n" : '';
+
+        return "Assalamu'alaikum, Bapak/Ibu wali murid a.n. {$r->nama_siswa}.\n\n"
+            ."Alhamdulillah, data/formulir pendaftaran SPMB SMA IT Arafah nomor {$r->nomor} sudah kami lengkapi dan serahkan dari kantor panitia.\n\n"
+            ."Pendaftar sekarang masuk TAHAP TES.\n"
+            .$kode
+            .'Kartu tes bisa dibuka/dicetak panitia kapan saja — Bapak/Ibu tidak perlu mengisi apa pun lagi. '
+            ."Kalau ada data yang perlu dibetulkan, cukup balas pesan ini atau hubungi kantor sekolah.\n\n"
+            .'Terima kasih.';
+    }
 }

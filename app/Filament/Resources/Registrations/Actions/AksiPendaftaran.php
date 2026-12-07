@@ -123,4 +123,20 @@ class AksiPendaftaran
             ->color('gray')
             ->url(fn (Registration $record): string => RegistrationResource::getUrl('kelengkapan', ['record' => $record]));
     }
+
+    /**
+     * Jalan pintas untuk wali yang gagap teknologi: panitia langsung membuka form
+     * isian formulir (26 kolom + pas foto) dan boleh MENYERAHKANNYA atas nama wali.
+     * Hanya tampil selama formulir belum diserahkan.
+     */
+    public static function lengkapiData(string $nama = 'lengkapi_data'): Action
+    {
+        return Action::make($nama)
+            ->label('Isi / lengkapi data siswa')
+            ->icon('heroicon-o-pencil-square')
+            ->color('warning')
+            ->tooltip('Bantu wali yang tidak bisa mengisi sendiri: isi formulirnya, lalu tekan "Simpan & serahkan" — pendaftar langsung masuk Tahap tes')
+            ->visible(fn (Registration $record): bool => ! $record->formulir?->terkirim_pada)
+            ->url(fn (Registration $record): string => RegistrationResource::getUrl('kelengkapan', ['record' => $record]).'#ubah-formulir');
+    }
 }

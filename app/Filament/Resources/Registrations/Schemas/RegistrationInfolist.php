@@ -129,6 +129,18 @@ class RegistrationInfolist
                             ->openUrlInNewTab()
                             ->color(fn (?string $state): string => $state ? 'primary' : 'gray'),
                         TextEntry::make('formulir.terkirim_pada')->label('Formulir terkirim')->dateTime('d M Y H:i')->placeholder('-'),
+                        TextEntry::make('formulir.diserahkan_oleh')
+                            ->label('Diserahkan oleh')
+                            ->placeholder('—')
+                            ->formatStateUsing(fn (?string $state): string => match ($state) {
+                                'panitia' => 'Panitia (dibantu di kantor)',
+                                'pendaftar' => 'Pendaftar / wali sendiri',
+                                default => '—',
+                            }),
+                        TextEntry::make('formulir.jejak_petugas')
+                            ->label('Terakhir diisi panitia')
+                            ->placeholder('belum pernah')
+                            ->columnSpanFull(),
                     ])
                     ->visible(fn ($record): bool => $record->formulir()->exists()),
 

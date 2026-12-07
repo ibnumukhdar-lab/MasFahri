@@ -475,7 +475,7 @@
   @if ($formulir->terkirim_pada)
     <div class="sf-sukses mb-5 flex" items-start gap-2.5">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 flex-none"><path d="M4 12.5l5 5L20 6.5"/></svg>
-      <span><b>Formulir sudah diserahkan</b> pada {{ $formulir->terkirim_pada->format('d M Y H:i') }}. Bila ada yang perlu diperbaiki, hubungi panitia — perubahan setelah diserahkan bisa memengaruhi jadwal tes.</span>
+      <span><b>Formulir sudah diserahkan</b> pada {{ $formulir->terkirim_pada->format('d M Y H:i') }}{{ $formulir->diserahkan_panitia ? ' oleh panitia sekolah'.($formulir->petugas_nama ? ' ('.$formulir->petugas_nama.')' : '') : '' }}. Bila ada yang perlu diperbaiki, hubungi panitia — perubahan setelah diserahkan bisa memengaruhi jadwal tes.</span>
     </div>
   @else
     <div class="sf-catatan mb-5">

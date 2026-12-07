@@ -62,7 +62,7 @@ class FormulirPanitiaTest extends TestCase
                 'ayah_nama' => 'Bapak Formulir',
                 'ibu_nama' => 'Ibu Formulir',
             ])
-            ->assertRedirect(\App\Filament\Resources\Registrations\RegistrationResource::getUrl('kelengkapan', ['record' => $r]))
+            ->assertRedirect(\App\Filament\Resources\Registrations\RegistrationResource::getUrl('kelengkapan', ['record' => $r]).'#ubah-formulir')
             ->assertSessionHas('sukses');
 
         $formulir = SpmbFormulir::where('registration_id', $r->id)->first();

@@ -16,6 +16,8 @@ class ViewRegistration extends ViewRecord
         return [
             \App\Filament\Resources\Registrations\Actions\AksiPendaftaran::kirimWa(),
 
+            \App\Filament\Resources\Registrations\Actions\AksiPendaftaran::lengkapiData(),
+
             \App\Filament\Resources\Registrations\Actions\AksiPendaftaran::editData(),
 
             \App\Filament\Resources\Registrations\Actions\AksiPendaftaran::kelengkapan(),
