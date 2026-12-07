@@ -55,6 +55,8 @@ class ViewRegistration extends ViewRecord
                 ->url(fn (): ?string => $this->record->bukti_transfer_url)
                 ->openUrlInNewTab(),
 
+            \App\Filament\Resources\Registrations\Actions\AksiPendaftaran::hapus(),
+
             Action::make('terima')
                 ->label('Terima')
                 ->icon('heroicon-o-check-circle')

@@ -14,12 +14,15 @@ use Filament\Actions\ActionGroup;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
+use Livewire\Component;
 
 class RegistrationsTable
 {
@@ -345,6 +348,8 @@ class RegistrationsTable
 
                             Notification::make()->title($record->nomor . ' ditolak')->warning()->send();
                         }),
+
+                    \App\Filament\Resources\Registrations\Actions\AksiPendaftaran::hapus(),
                 ])->label('Tindak lanjut'),
             ])
             ->toolbarActions([
@@ -439,6 +444,44 @@ class RegistrationsTable
                             ->body($jumlah.' pendaftar diperbarui.')
                             ->success()
                             ->send();
+                    })
+                    ->deselectRecordsAfterCompletion(),
+
+                BulkAction::make('hapus_terpilih')
+                    ->label('Hapus data terpilih')
+                    ->icon('heroicon-o-trash')
+                    ->color('danger')
+                    ->modalHeading(fn (Collection $records): string => 'Hapus '.$records->count().' data pendaftar?')
+                    ->modalDescription('Khusus isian ganda/spam. Seluruh data terpilih beserta formulir, biodata, hasil tes, pas foto, dan bukti transfer akan dihapus dari daftar — tidak dihitung sebagai "ditolak". Cadangan JSON tiap data disimpan di server.')
+                    ->modalSubmitActionLabel('Ya, hapus semua')
+                    ->schema([
+                        TextInput::make('konfirmasi')
+                            ->label('Ketik HAPUS untuk melanjutkan')
+                            ->required()
+                            ->helperText('Pengaman tambahan untuk tindakan yang tidak bisa dibatalkan dari panel.'),
+                    ])
+                    ->action(function (Collection $records, array $data, Component $livewire): void {
+                        if (strtoupper(trim((string) ($data['konfirmasi'] ?? ''))) !== 'HAPUS') {
+                            throw ValidationException::withMessages([
+                                'data.konfirmasi' => 'Ketik HAPUS (huruf besar) untuk mengonfirmasi penghapusan.',
+                            ]);
+                        }
+
+                        $jumlah = 0;
+
+                        foreach ($records as $record) {
+                            \App\Support\HapusPendaftar::hapus($record, auth()->id(), auth()->user()?->name);
+                            $jumlah++;
+                        }
+
+                        Notification::make()
+                            ->title($jumlah.' data pendaftar dihapus')
+                            ->body('Data tidak lagi masuk daftar (bukan status "ditolak"). Cadangan JSON tersimpan di storage/app/hapus-pendaftar.')
+                            ->success()
+                            ->persistent()
+                            ->send();
+
+                        $livewire->redirect(RegistrationResource::getUrl('index'));
                     })
                     ->deselectRecordsAfterCompletion(),
             ]);

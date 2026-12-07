@@ -4,12 +4,14 @@ namespace App\Filament\Resources\Registrations\Actions;
 
 use App\Filament\Resources\Registrations\RegistrationResource;
 use App\Models\Registration;
+use App\Support\HapusPendaftar;
 use App\Support\PesanWa;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
+use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 
 /**
@@ -138,5 +140,57 @@ class AksiPendaftaran
             ->tooltip('Bantu wali yang tidak bisa mengisi sendiri: isi formulirnya, lalu tekan "Simpan & serahkan" — pendaftar langsung masuk Tahap tes')
             ->visible(fn (Registration $record): bool => ! $record->formulir?->terkirim_pada)
             ->url(fn (Registration $record): string => RegistrationResource::getUrl('kelengkapan', ['record' => $record]).'#ubah-formulir');
+    }
+
+    /**
+     * Hapus data pendaftar (isian ganda / spam).
+     *
+     * Nomor pendaftaran wajib diketik ulang sebagai konfirmasi supaya tidak salah
+     * hapus. Seluruh data + berkas media dihapus, tetapi arsip JSON disimpan di
+     * server (storage/app/hapus-pendaftar) agar masih bisa dipulihkan.
+     */
+    public static function hapus(string $nama = 'hapus_pendaftar'): Action
+    {
+        return Action::make($nama)
+            ->label('Hapus data pendaftar')
+            ->icon('heroicon-o-trash')
+            ->color('danger')
+            ->modalHeading(fn (Registration $record): string => 'Hapus data '.$record->nomor)
+            ->modalDescription(fn (Registration $record): string => 'Gunakan untuk isian ganda/spam — bukan untuk pendaftar sungguhan '
+                .'(yang tidak lolos cukup diubah statusnya menjadi "Tidak diterima"). '
+                .'Data '.$record->nama_siswa.' beserta formulir, biodata, hasil tes, pas foto, dan bukti transfer akan dihapus dari daftar.')
+            ->modalSubmitActionLabel('Ya, hapus data')
+            ->schema([
+                TextInput::make('konfirmasi')
+                    ->label('Ketik nomor pendaftaran untuk konfirmasi')
+                    ->placeholder('SPMB-2027-0001')
+                    ->required()
+                    ->helperText('Nomor harus sama persis — pengaman agar tidak salah hapus.'),
+            ])
+            ->action(function (Registration $record, array $data, Component $livewire): void {
+                $ketik = strtoupper(trim((string) ($data['konfirmasi'] ?? '')));
+
+                if ($ketik !== strtoupper($record->nomor)) {
+                    throw ValidationException::withMessages([
+                        'data.konfirmasi' => 'Nomor tidak sama. Ketik '.$record->nomor.' untuk mengonfirmasi penghapusan.',
+                    ]);
+                }
+
+                $nomor = $record->nomor;
+                $nama = $record->nama_siswa;
+                $arsip = HapusPendaftar::hapus($record, auth()->id(), auth()->user()?->name);
+
+                Notification::make()
+                    ->title('Data '.$nomor.' dihapus')
+                    ->body($nama.' sudah hilang dari daftar pendaftar (tidak dihitung sebagai ditolak). Cadangan data: storage/app/'.$arsip)
+                    ->success()
+                    ->persistent()
+                    ->send();
+
+                // Di halaman detail record sudah tidak ada → kembali ke daftar.
+                if ($livewire instanceof \Filament\Resources\Pages\ViewRecord) {
+                    $livewire->redirect(RegistrationResource::getUrl('index'));
+                }
+            });
     }
 }
