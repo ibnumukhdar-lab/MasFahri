@@ -21,7 +21,17 @@ class KartuTes
 
         $jadwalHari = $gelombang?->jadwalPerHari() ?? collect();
 
-        // Tanggal tes = hari pertama jadwal gelombang; cadangan dari paket CBT.
+        // Hari tes yang DITETAPKAN panitia lebih dulu; kalau tidak ada, hari pertama gelombang.
+        $ditetapkan = $registrasi->jadwalDitetapkan;
+
+        if ($ditetapkan?->tanggal) {
+            $kunci = $ditetapkan->tanggal->toDateString();
+            $jadwalHari = $jadwalHari->has($kunci)
+                ? $jadwalHari->only([$kunci])
+                : collect([$kunci => collect([$ditetapkan])]);
+        }
+
+        // Tanggal tes = hari pertama jadwal (setelah penyaringan); cadangan dari paket CBT.
         $tanggalJadwal = $jadwalHari
             ->flatten()
             ->filter(fn ($j) => (bool) $j->tanggal)

@@ -34,6 +34,19 @@ class RegistrationInfolist
                         TextEntry::make('email')->label('Email')->placeholder('-')->copyable(),
                     ]),
 
+                Section::make('Hari tes peserta')
+                    ->schema([
+                        TextEntry::make('jadwalDitetapkan.waktu_label')
+                            ->label('Hari tes yang ditetapkan panitia')
+                            ->placeholder('Otomatis — hari tes akademik terdekat')
+                            ->columnSpanFull(),
+                        TextEntry::make('hari_tes_efektif')
+                            ->label('Hari tes yang berlaku')
+                            ->state(fn ($record): string => $record->hariTesEfektif()?->waktu_label ?? 'Belum ada jadwal')
+                            ->columnSpanFull(),
+                    ])
+                    ->visible(fn ($record): bool => in_array($record->status, ['tes', 'diterima'], true)),
+
                 Section::make('Kartu tes & hasil CBT')
                     ->columns(2)
                     ->schema([

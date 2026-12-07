@@ -171,6 +171,13 @@ class PesertaTes
      */
     public static function hariPeserta(Registration $registrasi, array $hari, ?string $tujuanDefault): ?string
     {
+        // 1. Hari tes yang DITETAPKAN panitia selalu menang.
+        $ditetapkan = $registrasi->jadwalDitetapkan?->tanggal?->toDateString();
+
+        if ($ditetapkan && in_array($ditetapkan, $hari, true)) {
+            return $ditetapkan;
+        }
+
         $susulan = $registrasi->jadwalIkut()?->tanggal?->toDateString();
 
         if ($susulan && in_array($susulan, $hari, true)) {

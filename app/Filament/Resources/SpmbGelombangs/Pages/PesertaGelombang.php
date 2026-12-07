@@ -54,6 +54,16 @@ class PesertaGelombang extends Page
                 ->color('primary')
                 ->url(fn (): string => SpmbGelombangResource::getUrl('edit', ['record' => $this->gelombang])),
 
+            Action::make('atur_hari')
+                ->label('Atur hari tes peserta')
+                ->icon('heroicon-o-calendar-days')
+                ->color('gray')
+                ->tooltip('Buka daftar peserta gelombang ini untuk memindahkan seorang peserta ke hari tes tertentu')
+                ->url(fn (): string => \App\Filament\Resources\Registrations\RegistrationResource::getUrl('index', [
+                    'tab' => 'tes',
+                    'gelombang' => $this->gelombang->id,
+                ])),
+
             Action::make('pendaftaran')
                 ->label('Daftar pendaftar gelombang ini')
                 ->icon('heroicon-o-clipboard-document-list')

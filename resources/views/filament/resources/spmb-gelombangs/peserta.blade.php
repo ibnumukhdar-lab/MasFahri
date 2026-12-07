@@ -152,6 +152,7 @@
       $jumlah = $blok['peserta']->count();
       $persenSelesai = $jumlah > 0 ? (int) round(100 * $blok['selesai'] / $jumlah) : 0;
       $idsKartu = $blok['peserta']->pluck('id')->implode(',');
+      $ditetapkan = $blok['peserta']->whereNotNull('jadwal_tes_id')->count();
       $paketTertaut = \App\Models\SpmbPaketSoal::query()
           ->whereIn('jadwal_tes_id', $blok['jadwal']->pluck('id'))
           ->where('aktif', true)
@@ -186,7 +187,7 @@
       @if ($jumlah > 0)
         <div class="pg-bar"><i style="width:{{ $persenSelesai }}%"></i></div>
         <div class="pg-aksi" style="border-top:0;background:#fff;padding-top:0">
-          <span style="font-size:11.5px;font-weight:700;color:#5b7691">{{ $blok['selesai'] }} sudah selesai CBT · {{ $blok['belum'] }} belum selesai</span>
+          <span style="font-size:11.5px;font-weight:700;color:#5b7691">{{ $blok['selesai'] }} sudah selesai CBT · {{ $blok['belum'] }} belum selesai @if ($ditetapkan > 0)· {{ $ditetapkan }} hari ditetapkan panitia @endif</span>
         </div>
       @endif
 
@@ -219,6 +220,9 @@
               <tr>
                 <td>
                   <a href="{{ \App\Filament\Resources\Registrations\RegistrationResource::getUrl('view', ['record' => $peserta]) }}">{{ $peserta->nama_siswa }}</a>
+                  @if ($peserta->jadwal_tes_id)
+                    <span class="badge" style="background:#dcfce7;color:#047857">hari ditetapkan</span>
+                  @endif
                   <span class="sub-hp">{{ $peserta->nomor }}{{ $peserta->sekolah_asal ? ' · '.$peserta->sekolah_asal : '' }}</span>
                   @if ($peserta->gelombang_id && (int) $peserta->gelombang_id !== (int) $g->id)
                     <span class="badge susulan">susulan dari {{ $peserta->gelombang?->nama ?? 'gelombang lain' }}</span>

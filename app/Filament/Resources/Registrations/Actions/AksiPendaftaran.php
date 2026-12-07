@@ -4,9 +4,12 @@ namespace App\Filament\Resources\Registrations\Actions;
 
 use App\Filament\Resources\Registrations\RegistrationResource;
 use App\Models\Registration;
+use App\Models\SpmbGelombang;
+use App\Models\SpmbJadwalTes;
 use App\Support\HapusPendaftar;
 use App\Support\PesanWa;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -123,6 +126,90 @@ class AksiPendaftaran
             ->icon('heroicon-o-clipboard-document-check')
             ->color('gray')
             ->url(fn (Registration $record): string => RegistrationResource::getUrl('kelengkapan', ['record' => $record]));
+    }
+
+    /**
+     * Tetapkan HARI TES seorang peserta (setelah ia masuk daftar tes).
+     *
+     * Kosong = otomatis mengikuti hari tes akademik terdekat. Bila hari yang
+     * dipilih milik gelombang lain, gelombang pendaftar ikut dipindahkan supaya
+     * paket CBT & kartu tes tetap konsisten.
+     */
+    public static function tetapkanHari(string $nama = 'tetapkan_hari'): Action
+    {
+        return Action::make($nama)
+            ->label('Tetapkan hari tes')
+            ->icon('heroicon-o-calendar-days')
+            ->color('primary')
+            ->visible(fn (Registration $record): bool => in_array($record->status, ['tes', 'diterima'], true))
+            ->fillForm(fn (Registration $record): array => ['jadwal_tes_id' => $record->jadwal_tes_id])
+            ->modalHeading(fn (Registration $record): string => 'Hari tes · '.$record->nomor)
+            ->modalDescription('Pilih hari tes untuk peserta ini. Kosongkan agar otomatis mengikuti hari tes akademik terdekat.')
+            ->schema([
+                Select::make('jadwal_tes_id')
+                    ->label('Hari tes')
+                    ->options(fn (Registration $record): array => self::pilihanHariTes($record))
+                    ->placeholder('Otomatis — hari tes akademik terdekat')
+                    ->native(false)
+                    ->helperText('Hari tes dari gelombang lain akan memindahkan gelombang pendaftar. Paket CBT mengikuti hari yang dipilih.'),
+            ])
+            ->action(function (Registration $record, array $data): void {
+                $jadwal = filled($data['jadwal_tes_id'] ?? null) ? SpmbJadwalTes::find($data['jadwal_tes_id']) : null;
+
+                $ubah = ['jadwal_tes_id' => $jadwal?->id];
+
+                if ($jadwal && $jadwal->gelombang_id && (int) $record->gelombang_id !== (int) $jadwal->gelombang_id) {
+                    $ubah['gelombang_id'] = $jadwal->gelombang_id;
+                }
+
+                $record->update($ubah);
+
+                Notification::make()
+                    ->title($jadwal ? 'Hari tes ditetapkan' : 'Hari tes kembali otomatis')
+                    ->body($jadwal
+                        ? $record->nomor.' · '.$jadwal->waktu_label.($ubah['gelombang_id'] ?? null ? ' (gelombang ikut dipindahkan)' : '')
+                        : $record->nomor.' mengikuti hari tes akademik terdekat.')
+                    ->success()
+                    ->send();
+            });
+    }
+
+    /**
+     * Pilihan hari tes untuk satu pendaftar: satu opsi per TANGGAL, memakai baris
+     * tahapan akademik sebagai wakil hari itu. Hari dari gelombang lain ikut
+     * ditawarkan (diberi nama gelombangnya).
+     *
+     * @return array<int, string>
+     */
+    public static function pilihanHariTes(Registration $record): array
+    {
+        $gelombang = $record->gelombangEfektif();
+        $tahun = $record->tahun_ajaran ?? $gelombang?->tahun_ajaran;
+
+        $jadwal = SpmbJadwalTes::query()
+            ->where('aktif', true)
+            ->whereHas('gelombang', fn ($q) => $q->where('tahun_ajaran', $tahun))
+            ->with('gelombang')
+            ->orderBy('tanggal')
+            ->get();
+
+        $opsi = [];
+
+        foreach ($jadwal->groupBy(fn (SpmbJadwalTes $j): string => $j->gelombang_id.'|'.($j->tanggal?->toDateString() ?? 'x')) as $baris) {
+            $akademik = $baris->firstWhere('jenis', 'akademik') ?? $baris->first();
+            $tanggal = $akademik->tanggal;
+
+            $label = ($tanggal?->locale('id')->translatedFormat('l, j F Y') ?? 'Tanggal menyusul')
+                .' · '.$baris->count().' tahapan';
+
+            if ((int) $baris->first()->gelombang_id !== (int) $record->gelombang_id) {
+                $label .= ' · '.($baris->first()->gelombang?->nama ?? 'gelombang lain');
+            }
+
+            $opsi[$akademik->id] = $label;
+        }
+
+        return $opsi;
     }
 
     /**

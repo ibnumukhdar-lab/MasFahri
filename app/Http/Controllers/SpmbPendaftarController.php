@@ -284,7 +284,7 @@ class SpmbPendaftarController extends Controller
             'paketList' => \App\Models\SpmbPaketSoal::query()
                 ->where('aktif', true)->where('wajib', true)
                 ->orderBy('urutan')->orderBy('id')->get(),
-            'paket' => \App\Models\SpmbPaketSoal::untukPendaftar($registrasi)->first(fn ($p) => $p->dalamJadwal()),
+            'paket' => \App\Models\SpmbPaketSoal::untukPendaftar($registrasi)->first(fn ($p) => $p->dalamJadwal($registrasi)),
         ]);
     }
 
@@ -309,13 +309,13 @@ class SpmbPendaftarController extends Controller
         // tanggal jadwal susulannya.
         $susulanHariIni = $registrasi->susulanHariIni();
 
-        $semua = $paketWajib->map(function ($p) use ($ujian, $susulanHariIni) {
+        $semua = $paketWajib->map(function ($p) use ($ujian, $susulanHariIni, $registrasi) {
             $u = $ujian[$p->id] ?? null;
 
             return [
                 'paket' => $p,
                 'ujian' => $u,
-                'terbuka' => $p->dalamJadwal() || $susulanHariIni,
+                'terbuka' => $p->dalamJadwal($registrasi) || $susulanHariIni,
                 'selesai' => $u !== null && $u->status === 'selesai',
                 'sedang' => $u !== null && $u->status === 'sedang',
             ];
@@ -407,7 +407,7 @@ class SpmbPendaftarController extends Controller
         }
         $susulan = $registrasi->susulanHariIni();
 
-        if (! $paket->dalamJadwal() && ! $susulan) {
+        if (! $paket->dalamJadwal($registrasi) && ! $susulan) {
             return back()->withErrors(['kode' => 'Paket "'.$paket->judul.'" hanya bisa dikerjakan pada hari tesnya ('.$paket->jadwal.').']);
         }
         // Paket harus milik jadwal GELOMBANG pendaftar ini (bukan gelombang lain).

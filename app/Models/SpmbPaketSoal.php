@@ -73,13 +73,20 @@ class SpmbPaketSoal extends Model
      * jam tesnya belum tiba. Paket yang tidak ditautkan ke jadwal wajib punya
      * jendela sendiri; paket tanpa jadwal & tanpa jendela = tertutup.
      */
-    public function dalamJadwal(): bool
+    public function dalamJadwal(?\App\Models\Registration $registrasi = null): bool
     {
         if (! $this->aktif) {
             return false;
         }
 
         $kini = now();
+
+        // Hari tes yang ditetapkan panitia untuk peserta ini mengalahkan jadwal paket.
+        if ($registrasi?->jadwal_tes_id && ($ditetapkan = $registrasi->jadwalDitetapkan)) {
+            return $ditetapkan->aktif
+                && $ditetapkan->tanggal
+                && $kini->toDateString() === $ditetapkan->tanggal->toDateString();
+        }
 
         if ($this->jadwal_tes_id) {
             $jadwal = $this->jadwalTes;
@@ -118,6 +125,20 @@ class SpmbPaketSoal extends Model
      */
     public static function untukPendaftar(\App\Models\Registration $r): \Illuminate\Support\Collection
     {
+        // Bila panitia menetapkan hari tes tertentu, paket hari itulah yang berlaku.
+        if ($r->jadwal_tes_id) {
+            $paketHari = static::query()
+                ->where('aktif', true)->where('wajib', true)
+                ->where('jadwal_tes_id', $r->jadwal_tes_id)
+                ->with('jadwalTes')
+                ->orderBy('urutan')->orderBy('id')
+                ->get();
+
+            if ($paketHari->isNotEmpty()) {
+                return $paketHari;
+            }
+        }
+
         $gelombang = self::gelombangPendaftar($r);
 
         $jadwalIds = $gelombang

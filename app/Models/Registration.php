@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 class Registration extends Model
 {
     protected $fillable = ['nomor', 'kode_tes', 'tahun_ajaran', 'gelombang_id', 'nama_wali', 'nama_siswa', 'jenis_kelamin', 'sekolah_asal', 'kota_asal', 'minat_program', 'whatsapp', 'email', 'catatan', 'status', 'ip', 'pesan_admin', 'bukti_transfer',
-        'keputusan_terlewat', 'tes_ikut_jadwal_id', 'keputusan_pada', 'keputusan_oleh'];
+        'keputusan_terlewat', 'tes_ikut_jadwal_id', 'keputusan_pada', 'keputusan_oleh', 'jadwal_tes_id'];
 
     /**
      * Cari pendaftar dari nomor registrasi yang diketik petugas.
@@ -201,6 +201,34 @@ class Registration extends Model
 
         return $this->hariTesAkademik()
             ->first(fn ($j, $tanggal) => $tanggal >= $hariIni);
+    }
+
+    /**
+     * Hari tes yang DITETAPKAN panitia untuk pendaftar ini (null = otomatis,
+     * mengikuti hari tes akademik terdekat).
+     */
+    public function jadwalDitetapkan()
+    {
+        return $this->belongsTo(SpmbJadwalTes::class, 'jadwal_tes_id');
+    }
+
+    /** Hari tes yang berlaku: yang ditetapkan panitia, atau otomatis hari terdekat. */
+    public function hariTesEfektif(): ?\App\Models\SpmbJadwalTes
+    {
+        return $this->jadwalDitetapkan ?: $this->jadwalTesBerikut() ?: $this->hariTesAkademik()->last();
+    }
+
+    /** Label ringkas untuk tabel/panel: tanggal hari tes + sumbernya. */
+    public function getHariTesLabelAttribute(): ?string
+    {
+        $jadwal = $this->hariTesEfektif();
+
+        if (! $jadwal?->tanggal) {
+            return null;
+        }
+
+        return $jadwal->tanggal->locale('id')->translatedFormat('j M Y')
+            .($this->jadwal_tes_id ? ' (ditetapkan)' : ' (otomatis)');
     }
 
     /** Jadwal hari tes yang dipilih panitia bila pendaftar diikutkan ke tes berikutnya. */

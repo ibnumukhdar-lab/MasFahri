@@ -114,6 +114,17 @@ class RegistrationsTable
                     })
                     ->toggleable(),
 
+                TextColumn::make('hari_tes_label')
+                    ->label('Hari tes')
+                    ->state(fn (Registration $record): ?string => $record->hari_tes_label)
+                    ->badge()
+                    ->color(fn (?string $state): string => $state === null
+                        ? 'gray'
+                        : (str_contains($state, 'ditetapkan') ? 'success' : 'gray'))
+                    ->placeholder('—')
+                    ->tooltip('Hari tes yang ditetapkan panitia, atau otomatis hari akademik terdekat')
+                    ->toggleable(),
+
                 TextColumn::make('created_at')
                     ->label('Masuk')
                     ->dateTime('d M Y H:i')
@@ -151,6 +162,8 @@ class RegistrationsTable
                     ->openUrlInNewTab(),
 
                 ActionGroup::make([
+                    \App\Filament\Resources\Registrations\Actions\AksiPendaftaran::tetapkanHari(),
+
                     Action::make('tetapkan_gelombang')
                         ->label('Tetapkan gelombang')
                         ->icon('heroicon-o-calendar-days')
@@ -446,6 +459,41 @@ class RegistrationsTable
                     })
                     ->deselectRecordsAfterCompletion(),
 
+                BulkAction::make('tetapkan_hari')
+                    ->label('Tetapkan hari tes')
+                    ->icon('heroicon-o-calendar-days')
+                    ->color('primary')
+                    ->modalHeading(fn (Collection $records): string => 'Tetapkan hari tes untuk '.$records->count().' peserta')
+                    ->modalDescription('Berlaku untuk semua yang dipilih. Kosongkan untuk mengembalikan ke otomatis (hari tes akademik terdekat).')
+                    ->schema([
+                        Select::make('jadwal_tes_id')
+                            ->label('Hari tes')
+                            ->options(fn (): array => self::pilihanHariTesSemua())
+                            ->placeholder('Otomatis — hari tes terdekat')
+                            ->native(false)
+                            ->helperText('Bila hari tes milik gelombang lain, gelombang tiap peserta ikut dipindahkan.'),
+                    ])
+                    ->action(function (Collection $records, array $data): void {
+                        $jadwal = filled($data['jadwal_tes_id'] ?? null) ? SpmbJadwalTes::find($data['jadwal_tes_id']) : null;
+
+                        foreach ($records as $record) {
+                            $ubah = ['jadwal_tes_id' => $jadwal?->id];
+
+                            if ($jadwal && $jadwal->gelombang_id && (int) $record->gelombang_id !== (int) $jadwal->gelombang_id) {
+                                $ubah['gelombang_id'] = $jadwal->gelombang_id;
+                            }
+
+                            $record->update($ubah);
+                        }
+
+                        Notification::make()
+                            ->title($jadwal ? 'Hari tes ditetapkan' : 'Hari tes kembali otomatis')
+                            ->body($records->count().' peserta diperbarui'.($jadwal ? ' ke '.$jadwal->waktu_label : '').'.')
+                            ->success()
+                            ->send();
+                    })
+                    ->deselectRecordsAfterCompletion(),
+
                 BulkAction::make('hapus_terpilih')
                     ->label('Hapus data terpilih')
                     ->icon('heroicon-o-trash')
@@ -489,6 +537,29 @@ class RegistrationsTable
                     })
                     ->deselectRecordsAfterCompletion(),
             ]);
+    }
+
+    /** Pilihan hari tes untuk aksi massal (semua gelombang, dikelompokkan per tanggal). */
+    public static function pilihanHariTesSemua(): array
+    {
+        $jadwal = SpmbJadwalTes::query()
+            ->where('aktif', true)
+            ->with('gelombang')
+            ->orderBy('tanggal')
+            ->get();
+
+        $opsi = [];
+
+        foreach ($jadwal->groupBy(fn (SpmbJadwalTes $j): string => $j->gelombang_id.'|'.($j->tanggal?->toDateString() ?? 'x')) as $baris) {
+            $akademik = $baris->firstWhere('jenis', 'akademik') ?? $baris->first();
+            $tanggal = $akademik->tanggal;
+
+            $opsi[$akademik->id] = ($tanggal?->locale('id')->translatedFormat('l, j F Y') ?? 'Tanggal menyusul')
+                .' · '.($baris->first()->gelombang?->nama ?? 'gelombang lain')
+                .' · '.$baris->count().' tahapan';
+        }
+
+        return $opsi;
     }
 
     /** Pilihan gelombang untuk aksi penetapan. */
