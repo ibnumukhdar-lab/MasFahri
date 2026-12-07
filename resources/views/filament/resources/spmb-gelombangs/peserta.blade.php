@@ -60,7 +60,9 @@
 .pg-bar{height:8px;border-radius:999px;background:#eef3f9;overflow:hidden;margin:0 16px 10px}
 .pg-bar i{display:block;height:100%;background:linear-gradient(90deg,#1f3a5f,#2b5288)}
 
-.pg-tabel{width:100%;border-collapse:collapse}
+.pg-tabel{width:100%;border-collapse:collapse;table-layout:fixed}
+.pg-tabel td,.pg-tabel th{overflow-wrap:anywhere}
+.pg-tabel .sub-hp{display:none}
 .pg-tabel th{font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#8494a7;
   text-align:left;padding:7px 16px;border-bottom:1px solid #eef3f9;background:#fff}
 .pg-tabel td{padding:8px 16px;border-bottom:1px solid #f3f6fa;font-size:12.5px;color:#243b53;vertical-align:top}
@@ -210,6 +212,7 @@
               <tr>
                 <td>
                   <a href="{{ \App\Filament\Resources\Registrations\RegistrationResource::getUrl('view', ['record' => $peserta]) }}">{{ $peserta->nama_siswa }}</a>
+                  <span class="sub-hp">{{ $peserta->nomor }}{{ $peserta->sekolah_asal ? ' · '.$peserta->sekolah_asal : '' }}</span>
                   @if ($peserta->gelombang_id && (int) $peserta->gelombang_id !== (int) $g->id)
                     <span class="badge susulan">susulan dari {{ $peserta->gelombang?->nama ?? 'gelombang lain' }}</span>
                   @endif
