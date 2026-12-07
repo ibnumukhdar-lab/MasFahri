@@ -268,7 +268,7 @@
             @endif
           </span>
           <span class="sf-cek-nama">Formulir diserahkan</span>
-          <span class="sf-cek-info">{{ $formulir->terkirim_pada ? 'terkirim '.$formulir->terkirim_pada->format('d M Y') : 'belum' }}</span>
+          <span class="sf-cek-info">{{ $formulir->terkirim_pada ? 'terkirim '.$formulir->terkirim_pada->format('d M Y').($formulir->diserahkan_panitia ? ' · oleh panitia' : '') : 'belum' }}</span>
           @if (! $formulir->terkirim_pada)<a href="#formulir" class="text-[11px] underline" style="color:#b58a00">isi</a>@endif
         </div>
       </div>
@@ -673,6 +673,11 @@
           <div style="flex:1;min-width:0">
             <p class="text-[16px] font-extrabold text-navy">{{ $registrasi->nama_siswa }}</p>
             <p class="text-[12px] text-slate-500 mb-2">{{ $registrasi->nomor }} · {{ $registrasi->tahun_ajaran }}</p>
+            @if ($formulir->diserahkan_panitia)
+              <p class="text-[11.5px] mb-2" style="background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;border-radius:8px;padding:6px 9px;line-height:1.5">
+                <b>Formulir ini dilengkapi &amp; diserahkan oleh panitia sekolah</b>{{ $formulir->petugas_nama ? ' ('.$formulir->petugas_nama.')' : '' }}@if ($formulir->terkirim_pada) pada {{ $formulir->terkirim_pada->locale('id')->translatedFormat('j F Y') }}@endif — jadi Bapak/Ibu tidak perlu mengisi lagi. Bila ada data yang keliru, hubungi panitia.
+              </p>
+            @endif
             <dl>
               <div class="sf-info"><dt>Nama panggilan</dt><dd>{{ $formulir->nama_panggilan ?: '—' }}</dd></div>
               <div class="sf-info"><dt>NISN</dt><dd>{{ $formulir->nisn ?: ($biodata->nisn ?: '—') }}</dd></div>
