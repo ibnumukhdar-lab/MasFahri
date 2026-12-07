@@ -186,7 +186,7 @@ class AksiPendaftaran
 
                 Notification::make()
                     ->title('Data '.$nomor.' dihapus')
-                    ->body($nama.' sudah hilang dari daftar pendaftar (tidak dihitung sebagai ditolak). Cadangan data: storage/app/'.$arsip)
+                    ->body($nama.' sudah hilang dari daftar pendaftar (tidak dihitung sebagai ditolak). Cadangan data: storage/app/private/'.$arsip)
                     ->success()
                     ->persistent()
                     ->send();

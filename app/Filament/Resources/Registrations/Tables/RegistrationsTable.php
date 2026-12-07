@@ -480,7 +480,7 @@ class RegistrationsTable
 
                         Notification::make()
                             ->title($jumlah.' data pendaftar dihapus')
-                            ->body('Data tidak lagi masuk daftar (bukan status "ditolak"). Cadangan JSON tersimpan di storage/app/hapus-pendaftar.')
+                            ->body('Data tidak lagi masuk daftar (bukan status "ditolak"). Cadangan JSON tersimpan di storage/app/private/hapus-pendaftar.')
                             ->success()
                             ->persistent()
                             ->send();
