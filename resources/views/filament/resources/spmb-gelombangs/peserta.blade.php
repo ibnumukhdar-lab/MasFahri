@@ -265,7 +265,7 @@
     <a class="utama" href="{{ \App\Filament\Resources\SpmbGelombangs\SpmbGelombangResource::getUrl('edit', ['record' => $g]) }}">
       Atur hari tes & tahapan
     </a>
-    <a href="{{ \App\Filament\Resources\Registrations\RegistrationResource::getUrl('index', ['tab' => 'tes', 'tableFilters' => ['gelombang_id' => ['value' => $g->id]]]) }}">
+    <a href="{{ \App\Filament\Resources\Registrations\RegistrationResource::getUrl('index', ['tab' => 'tes', 'gelombang' => $g->id]) }}">
       Daftar peserta di menu Pendaftaran SPMB
     </a>
     <a href="{{ \App\Filament\Resources\SpmbGelombangs\SpmbGelombangResource::getUrl('index') }}">

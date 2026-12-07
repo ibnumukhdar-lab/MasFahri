@@ -59,8 +59,8 @@ class PesertaGelombang extends Page
                 ->icon('heroicon-o-clipboard-document-list')
                 ->color('gray')
                 ->url(fn (): string => \App\Filament\Resources\Registrations\RegistrationResource::getUrl('index', [
-                    'tab' => 'semua',
-                    'tableFilters' => ['gelombang_id' => ['value' => $this->gelombang->id]],
+                    'tab' => 'tes',
+                    'gelombang' => $this->gelombang->id,
                 ])),
 
             Action::make('kembali')

@@ -4,18 +4,54 @@ namespace App\Filament\Resources\Registrations\Pages;
 
 use App\Filament\Resources\Registrations\RegistrationResource;
 use App\Models\Registration;
+use App\Models\SpmbGelombang;
+use App\Support\PesertaTes;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
 use Illuminate\Database\Eloquent\Builder;
+use Livewire\Attributes\Url;
 
 class ListRegistrations extends ListRecords
 {
     protected static string $resource = RegistrationResource::class;
 
+    /**
+     * Saring daftar berdasarkan gelombang lewat URL (`?gelombang=1`) — dipakai
+     * tautan "peserta gelombang" dari halaman gelombang. Filter bawaan tabel
+     * (`tableFilters[...]` di URL) TIDAK bekerja pada aplikasi ini.
+     */
+    #[Url(as: 'gelombang')]
+    public ?int $gelombang = null;
+
+    /** Query dasar tabel + saringan gelombang (ikut menghitung data lama tanpa gelombang). */
+    protected function getTableQuery(): ?Builder
+    {
+        $query = parent::getTableQuery();
+
+        if ($this->gelombang && ($g = SpmbGelombang::find($this->gelombang)) && $query) {
+            $query->whereIn('registrations.id', PesertaTes::queryPendaftar($g)->select('registrations.id'));
+        }
+
+        return $query;
+    }
+
+    public function getSubheading(): ?string
+    {
+        $g = $this->gelombang ? SpmbGelombang::find($this->gelombang) : null;
+
+        return $g ? 'Gelombang '.$g->nama.' · '.$g->rentang_label.' · saringan aktif' : null;
+    }
+
     protected function getHeaderActions(): array
     {
         return [
             // Pendaftaran dibuat dari formulir publik, bukan dari panel.
+            \Filament\Actions\Action::make('semua_gelombang')
+                ->label('Tampilkan semua gelombang')
+                ->icon('heroicon-o-x-mark')
+                ->color('gray')
+                ->visible(fn (): bool => filled($this->gelombang))
+                ->url(fn (): string => RegistrationResource::getUrl('index', ['tab' => $this->activeTab])),
         ];
     }
 

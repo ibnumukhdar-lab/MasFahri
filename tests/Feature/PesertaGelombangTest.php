@@ -82,7 +82,7 @@ class PesertaGelombangTest extends TestCase
 
     private function panitia(): User
     {
-        return User::create([
+        return User::firstOrCreate(['email' => 'panitia.peserta@uji.test'], [
             'name' => 'Panitia Peserta',
             'email' => 'panitia.peserta@uji.test',
             'password' => 'rahasia123',
@@ -205,6 +205,29 @@ class PesertaGelombangTest extends TestCase
             ->assertOk()
             ->assertSee('Peserta tes')
             ->assertSee('Peserta & hari tes');
+    }
+
+    /** @test */
+    public function daftar_pendaftaran_bisa_disaring_per_gelombang_lewat_url(): void
+    {
+        $this->daftar('SPMB-2027-8551', 'Peserta Gelombang Satu', 'tes');
+        $this->daftar('SPMB-2027-8552', 'Peserta Tanpa Gelombang', 'tes', null);
+        $lain = SpmbGelombang::create([
+            'tahun_ajaran' => '2027/2028', 'nama' => 'Gelombang 9', 'urut' => 9, 'aktif' => true,
+        ]);
+        $this->daftar('SPMB-2027-8553', 'Peserta Gelombang Lain', 'tes', $lain->id);
+
+        $this->actingAs($this->panitia())
+            ->get(SpmbGelombangResource::getUrl('index')) // memastikan halaman hidup
+            ->assertOk();
+
+        $this->actingAs($this->panitia())
+            ->get('/kelola/pendaftaran-spmb?tab=tes&gelombang='.$this->gel->id)
+            ->assertOk()
+            ->assertSee('Peserta Gelombang Satu')
+            ->assertSee('Peserta Tanpa Gelombang')
+            ->assertSee('saringan aktif')
+            ->assertDontSee('Peserta Gelombang Lain');
     }
 
     /** @test */
