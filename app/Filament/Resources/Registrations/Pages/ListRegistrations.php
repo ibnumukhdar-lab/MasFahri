@@ -39,7 +39,7 @@ class ListRegistrations extends ListRecords
     {
         $g = $this->gelombang ? SpmbGelombang::find($this->gelombang) : null;
 
-        return $g ? 'Gelombang '.$g->nama.' · '.$g->rentang_label.' · saringan aktif' : null;
+        return $g ? $g->nama.' · '.$g->rentang_label.' · saringan gelombang aktif' : null;
     }
 
     protected function getHeaderActions(): array

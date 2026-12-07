@@ -226,7 +226,7 @@ class PesertaGelombangTest extends TestCase
             ->assertOk()
             ->assertSee('Peserta Gelombang Satu')
             ->assertSee('Peserta Tanpa Gelombang')
-            ->assertSee('saringan aktif')
+            ->assertSee('saringan gelombang aktif')
             ->assertDontSee('Peserta Gelombang Lain');
     }
 
