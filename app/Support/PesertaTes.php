@@ -85,6 +85,7 @@ class PesertaTes
     {
         return self::queryPendaftar($gelombang)
             ->whereIn('status', ['tes', 'diterima'])
+            ->with('gelombang')
             ->orderBy('nama_siswa')
             ->get();
     }

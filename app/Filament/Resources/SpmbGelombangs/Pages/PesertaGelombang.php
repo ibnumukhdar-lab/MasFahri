@@ -82,15 +82,24 @@ class PesertaGelombang extends Page
         ];
     }
 
-    /** Ringkasan progres CBT seorang peserta: "2/3 paket · selesai". */
+    /**
+     * Progres CBT seorang peserta: "2/3 paket · selesai".
+     * Memakai paket yang BENAR-BENAR berlaku untuk gelombang pendaftar
+     * (paket tertaut jadwal tes), sama seperti gerbang /spmb/tes.
+     */
     public static function progresTeks(Registration $r): string
     {
-        $p = $r->progresTes();
+        $paket = \App\Models\SpmbPaketSoal::untukPendaftar($r);
 
-        if ($p['total'] === 0) {
+        if ($paket->isEmpty()) {
             return 'belum ada paket tes';
         }
 
-        return $p['selesai'].'/'.$p['total'].' paket'.($p['tuntas'] ? ' · selesai' : '');
+        $selesai = $r->ujianSemua()
+            ->where('status', 'selesai')
+            ->whereIn('paket_id', $paket->pluck('id'))
+            ->count();
+
+        return $selesai.'/'.$paket->count().' paket'.($selesai >= $paket->count() ? ' · selesai' : '');
     }
 }

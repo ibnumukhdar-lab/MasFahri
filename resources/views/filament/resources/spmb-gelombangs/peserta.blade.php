@@ -143,6 +143,10 @@
       $jumlah = $blok['peserta']->count();
       $persenSelesai = $jumlah > 0 ? (int) round(100 * $blok['selesai'] / $jumlah) : 0;
       $idsKartu = $blok['peserta']->pluck('id')->implode(',');
+      $paketTertaut = \App\Models\SpmbPaketSoal::query()
+          ->whereIn('jadwal_tes_id', $blok['jadwal']->pluck('id'))
+          ->where('aktif', true)
+          ->count();
     @endphp
 
     <div class="pg-hari">
@@ -177,6 +181,13 @@
         </div>
       @endif
 
+      @if ($jumlah > 0 && $paketTertaut === 0)
+        <div class="pg-catatan" style="margin:0 16px 12px;background:#fffbe8;border-color:#f3d27a;color:#8a6d00">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:1px"><path d="M12 4.5l9 15H3z"/><path d="M12 10v4M12 16.6v.1"/></svg>
+          <span><b>Belum ada paket soal CBT yang ditautkan ke hari tes ini.</b> Peserta belum bisa membuka tes pada hari tersebut — tautkan paket ke jadwal ini di menu <b>Paket Soal CBT</b>.</span>
+        </div>
+      @endif
+
       @if ($jumlah === 0)
         <div class="pg-kosong">
           Belum ada peserta di hari tes ini.<br>
@@ -199,8 +210,8 @@
               <tr>
                 <td>
                   <a href="{{ \App\Filament\Resources\Registrations\RegistrationResource::getUrl('view', ['record' => $peserta]) }}">{{ $peserta->nama_siswa }}</a>
-                  @if ((int) $peserta->gelombang_id !== (int) $g->id)
-                    <span class="badge susulan">tes susulan</span>
+                  @if ($peserta->gelombang_id && (int) $peserta->gelombang_id !== (int) $g->id)
+                    <span class="badge susulan">susulan dari {{ $peserta->gelombang?->nama ?? 'gelombang lain' }}</span>
                   @endif
                 </td>
                 <td class="nomor">{{ $peserta->nomor }}</td>
