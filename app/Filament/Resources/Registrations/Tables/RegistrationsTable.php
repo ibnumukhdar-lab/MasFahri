@@ -21,7 +21,6 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Collection;
-use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 
 class RegistrationsTable
@@ -458,13 +457,18 @@ class RegistrationsTable
                         TextInput::make('konfirmasi')
                             ->label('Ketik HAPUS untuk melanjutkan')
                             ->required()
+                            ->rules([
+                                fn (): \Closure => function (string $attribute, $value, \Closure $fail): void {
+                                    if (strtoupper(trim((string) $value)) !== 'HAPUS') {
+                                        $fail('Ketik HAPUS (huruf besar) untuk mengonfirmasi penghapusan.');
+                                    }
+                                },
+                            ])
                             ->helperText('Pengaman tambahan untuk tindakan yang tidak bisa dibatalkan dari panel.'),
                     ])
                     ->action(function (Collection $records, array $data, Component $livewire): void {
                         if (strtoupper(trim((string) ($data['konfirmasi'] ?? ''))) !== 'HAPUS') {
-                            throw ValidationException::withMessages([
-                                'data.konfirmasi' => 'Ketik HAPUS (huruf besar) untuk mengonfirmasi penghapusan.',
-                            ]);
+                            return;
                         }
 
                         $jumlah = 0;

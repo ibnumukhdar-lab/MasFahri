@@ -11,7 +11,6 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
-use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 
 /**
@@ -165,15 +164,20 @@ class AksiPendaftaran
                     ->label('Ketik nomor pendaftaran untuk konfirmasi')
                     ->placeholder('SPMB-2027-0001')
                     ->required()
+                    ->rules([
+                        fn (Registration $record): \Closure => function (string $attribute, $value, \Closure $fail) use ($record): void {
+                            if (strtoupper(trim((string) $value)) !== strtoupper((string) $record->nomor)) {
+                                $fail('Nomor tidak sama. Ketik '.$record->nomor.' untuk mengonfirmasi penghapusan.');
+                            }
+                        },
+                    ])
                     ->helperText('Nomor harus sama persis — pengaman agar tidak salah hapus.'),
             ])
             ->action(function (Registration $record, array $data, Component $livewire): void {
-                $ketik = strtoupper(trim((string) ($data['konfirmasi'] ?? '')));
-
-                if ($ketik !== strtoupper($record->nomor)) {
-                    throw ValidationException::withMessages([
-                        'data.konfirmasi' => 'Nomor tidak sama. Ketik '.$record->nomor.' untuk mengonfirmasi penghapusan.',
-                    ]);
+                // Validasi nomor ada di aturan field ('konfirmasi') supaya galatnya
+                // tampil di dalam modal; ini hanya penjaga terakhir.
+                if (strtoupper(trim((string) ($data['konfirmasi'] ?? ''))) !== strtoupper($record->nomor)) {
+                    return;
                 }
 
                 $nomor = $record->nomor;

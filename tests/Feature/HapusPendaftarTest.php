@@ -125,7 +125,7 @@ class HapusPendaftarTest extends TestCase
 
         Livewire::test(ViewRegistration::class, ['record' => $r->id])
             ->callAction('hapus_pendaftar', data: ['konfirmasi' => 'SPMB-2027-9999'])
-            ->assertHasErrors(['data.konfirmasi']);
+            ->assertHasErrors();
 
         $this->assertDatabaseHas('registrations', ['nomor' => 'SPMB-2027-8401']);
         $this->assertSame(1, SpmbFormulir::where('registration_id', $r->id)->count());
