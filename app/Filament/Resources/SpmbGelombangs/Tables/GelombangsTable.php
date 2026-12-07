@@ -3,7 +3,9 @@
 namespace App\Filament\Resources\SpmbGelombangs\Tables;
 
 use App\Http\Controllers\SpmbController;
+use App\Filament\Resources\SpmbGelombangs\SpmbGelombangResource;
 use App\Models\SpmbGelombang;
+use App\Support\PesertaTes;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -49,6 +51,15 @@ class GelombangsTable
                     ->badge()
                     ->color('gray'),
 
+                TextColumn::make('peserta_tes')
+                    ->label('Peserta tes')
+                    ->state(fn (SpmbGelombang $r): int => PesertaTes::ringkas($r)['peserta'])
+                    ->badge()
+                    ->color(fn ($state): string => $state > 0 ? 'info' : 'gray')
+                    ->description(fn (SpmbGelombang $r): string => PesertaTes::ringkas($r)['selesai'].' selesai CBT')
+                    ->url(fn (SpmbGelombang $r): string => SpmbGelombangResource::getUrl('peserta', ['record' => $r]))
+                    ->tooltip('Peserta otomatis terdata saat formulir pendaftar diserahkan'),
+
                 TextColumn::make('status_label')
                     ->label('Status')
                     ->badge()
@@ -64,6 +75,12 @@ class GelombangsTable
                     ->boolean(),
             ])
             ->recordActions([
+                Action::make('peserta')
+                    ->label('Peserta & hari tes')
+                    ->icon('heroicon-o-users')
+                    ->color('info')
+                    ->url(fn (SpmbGelombang $r): string => SpmbGelombangResource::getUrl('peserta', ['record' => $r])),
+
                 EditAction::make()
                     ->label('Atur jadwal'),
 

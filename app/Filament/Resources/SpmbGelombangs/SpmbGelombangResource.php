@@ -5,6 +5,7 @@ namespace App\Filament\Resources\SpmbGelombangs;
 use App\Filament\Resources\SpmbGelombangs\Pages\CreateSpmbGelombang;
 use App\Filament\Resources\SpmbGelombangs\Pages\EditSpmbGelombang;
 use App\Filament\Resources\SpmbGelombangs\Pages\ListSpmbGelombangs;
+use App\Filament\Resources\SpmbGelombangs\Pages\PesertaGelombang;
 use App\Filament\Resources\SpmbGelombangs\RelationManagers\JadwalTesRelationManager;
 use App\Filament\Resources\SpmbGelombangs\Schemas\GelombangForm;
 use App\Filament\Resources\SpmbGelombangs\Tables\GelombangsTable;
@@ -63,6 +64,7 @@ class SpmbGelombangResource extends Resource
             'index' => ListSpmbGelombangs::route('/'),
             'create' => CreateSpmbGelombang::route('/create'),
             'edit' => EditSpmbGelombang::route('/{record}/edit'),
+            'peserta' => PesertaGelombang::route('/{record}/peserta'),
         ];
     }
 }
