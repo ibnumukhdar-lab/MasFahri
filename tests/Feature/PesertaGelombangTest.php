@@ -33,6 +33,7 @@ class PesertaGelombangTest extends TestCase
 
         Filament::setCurrentPanel(Filament::getPanel('kelola'));
         Registration::lupakanCacheJadwal();
+        \App\Support\PesertaTes::lupakanCache();
 
         // Migrasi 2026_11_28_100000 men-seed 2 gelombang 2027/2028; bersihkan dulu
         // supaya tanggal & tahapan pada uji ini pasti.
@@ -156,6 +157,24 @@ class PesertaGelombangTest extends TestCase
         $this->assertSame(1, $hari[0]['selesai']);
         $this->assertSame(1, $hari[0]['susulan']->count());
         $this->assertSame('Eka Susulan', $hari[0]['susulan']->first()->nama_siswa);
+    }
+
+    /** @test */
+    public function pendaftar_tanpa_gelombang_ikut_terhitung_bila_gelombang_ini_yang_efektif(): void
+    {
+        // Data lama: sudah masuk tahap tes tetapi gelombang_id belum pernah diisi.
+        $this->daftar('SPMB-2027-8515', 'Fajar Tanpa Gelombang', 'tes', null);
+
+        $ringkas = PesertaTes::ringkas($this->gel);
+
+        $this->assertSame(1, $ringkas['pendaftar']);
+        $this->assertSame(1, $ringkas['peserta']);
+
+        // Gelombang lain pada tahun ajaran yang sama TIDAK ikut menghitungnya.
+        $lain = SpmbGelombang::create([
+            'tahun_ajaran' => '2027/2028', 'nama' => 'Gelombang 3', 'urut' => 3, 'aktif' => true,
+        ]);
+        $this->assertSame(0, PesertaTes::ringkas($lain)['peserta']);
     }
 
     /** @test */

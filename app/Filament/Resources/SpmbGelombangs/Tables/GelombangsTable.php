@@ -45,11 +45,12 @@ class GelombangsTable
                     ->formatStateUsing(fn ($state): string => $state.' hari')
                     ->description(fn (SpmbGelombang $r): string => $r->jadwalTes->count().' tahapan'),
 
-                TextColumn::make('pendaftar_count')
+                TextColumn::make('pendaftar')
                     ->label('Pendaftar')
-                    ->counts('pendaftar')
+                    ->state(fn (SpmbGelombang $r): int => PesertaTes::ringkas($r)['pendaftar'])
                     ->badge()
-                    ->color('gray'),
+                    ->color('gray')
+                    ->description(fn (SpmbGelombang $r): string => PesertaTes::ringkas($r)['formulir_lengkap'].' formulir lengkap'),
 
                 TextColumn::make('peserta_tes')
                     ->label('Peserta tes')

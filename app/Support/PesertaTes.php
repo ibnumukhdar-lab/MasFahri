@@ -27,14 +27,27 @@ class PesertaTes
      *
      * @return array{pendaftar: int, formulir_lengkap: int, peserta: int, selesai: int, belum: int}
      */
+    /** @var array<int, array<string, int>> cache ringkasan per gelombang (hindari query berulang). */
+    private static array $cacheRingkas = [];
+
+    /** Buang cache ringkasan (dipakai setelah data berubah / saat pengujian). */
+    public static function lupakanCache(): void
+    {
+        self::$cacheRingkas = [];
+    }
+
     public static function ringkas(SpmbGelombang $gelombang): array
     {
+        if (isset(self::$cacheRingkas[$gelombang->id])) {
+            return self::$cacheRingkas[$gelombang->id];
+        }
+
         $peserta = self::peserta($gelombang);
         $selesai = $peserta->filter(fn (Registration $r): bool => $r->tuntasTesGelombang())->count();
 
-        return [
-            'pendaftar' => $gelombang->pendaftar()->count(),
-            'formulir_lengkap' => $gelombang->pendaftar()
+        return self::$cacheRingkas[$gelombang->id] = [
+            'pendaftar' => self::queryPendaftar($gelombang)->count(),
+            'formulir_lengkap' => self::queryPendaftar($gelombang)
                 ->whereHas('formulir', fn ($q) => $q->whereNotNull('terkirim_pada'))
                 ->count(),
             'peserta' => $peserta->count(),
@@ -43,11 +56,34 @@ class PesertaTes
         ];
     }
 
+    /**
+     * Dasar query pendaftar gelombang.
+     *
+     * Data lama banyak yang `gelombang_id`-nya KOSONG padahal sudah terverifikasi.
+     * Supaya peserta tidak "hilang" dari halaman ini, pendaftar tanpa gelombang
+     * ikut dihitung bila gelombang ini yang efektif untuk tahun ajarannya —
+     * aturan yang sama dengan `Registration::gelombangEfektif()`.
+     */
+    public static function queryPendaftar(SpmbGelombang $gelombang): \Illuminate\Database\Eloquent\Builder
+    {
+        $efektif = (SpmbGelombang::berjalan($gelombang->tahun_ajaran)
+            ?? SpmbGelombang::berikutnya($gelombang->tahun_ajaran))?->id;
+
+        return Registration::query()
+            ->where('tahun_ajaran', $gelombang->tahun_ajaran)
+            ->where(function ($q) use ($gelombang, $efektif): void {
+                $q->where('gelombang_id', $gelombang->id);
+
+                if ((int) $efektif === (int) $gelombang->id) {
+                    $q->orWhereNull('gelombang_id');
+                }
+            });
+    }
+
     /** Semua peserta gelombang (status tahap tes / sudah diterima). */
     public static function peserta(SpmbGelombang $gelombang): Collection
     {
-        return Registration::query()
-            ->where('gelombang_id', $gelombang->id)
+        return self::queryPendaftar($gelombang)
             ->whereIn('status', ['tes', 'diterima'])
             ->orderBy('nama_siswa')
             ->get();
@@ -79,26 +115,32 @@ class PesertaTes
             ?? ($hari[0] ?? null);
 
         $kelompok = [];
+        $sudahMasuk = [];
 
         foreach (self::peserta($gelombang) as $r) {
             $tanggal = self::hariPeserta($r, $hari, $tujuanDefault);
             $kelompok[$tanggal][] = $r;
+            $sudahMasuk[$r->id] = true;
         }
 
         // Peserta gelombang LAIN yang dipindahkan ke salah satu jadwal gelombang ini (tes susulan).
         $jadwalGelombang = $gelombang->jadwalTes()->get();
         $susulan = Registration::query()
             ->whereIn('tes_ikut_jadwal_id', $jadwalGelombang->pluck('id'))
-            ->where(fn ($q) => $q->whereNull('gelombang_id')->orWhere('gelombang_id', '!=', $gelombang->id))
             ->with('gelombang')
             ->get();
 
         foreach ($susulan as $r) {
+            if (isset($sudahMasuk[$r->id])) {
+                continue;
+            }
+
             $jadwal = $jadwalGelombang->firstWhere('id', $r->tes_ikut_jadwal_id);
             $tanggal = $jadwal?->tanggal?->toDateString();
 
             if ($tanggal !== null) {
                 $kelompok[$tanggal][] = $r;
+                $sudahMasuk[$r->id] = true;
             }
         }
 
