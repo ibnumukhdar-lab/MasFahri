@@ -95,6 +95,13 @@
   .pg-kepala{padding:16px 15px}
   .pg-kepala h1{font-size:19px}
   .pg-tabel th:nth-child(3),.pg-tabel td:nth-child(3){display:none}
+  .pg-tabel th:nth-child(2),.pg-tabel td:nth-child(2){display:none}
+  .pg-tabel th:nth-child(1),.pg-tabel td:nth-child(1){width:36%}
+  .pg-tabel th:nth-child(4),.pg-tabel td:nth-child(4){width:30%}
+  .pg-tabel th:nth-child(5),.pg-tabel td:nth-child(5){width:34%}
+  .pg-tabel th,.pg-tabel td{padding-left:10px;padding-right:10px}
+  .pg-tabel .badge{white-space:normal;font-size:10px;padding:2px 6px;line-height:1.35}
+  .pg-tabel .sub-hp{display:block;font-size:10.5px;color:#5b7691;font-weight:600;margin-top:1px}
 }
 </style>
 
