@@ -14,8 +14,8 @@
     [x-cloak]{display:none!important}
     .navy{background:#1f3a5f}
     /* Teks soal Arab: kanan-ke-kiri, font naskh yang lega */
-    .ar-teks{direction:rtl;text-align:right;font-family:'Amiri','Traditional Arabic','Scheherazade New',serif;font-size:1.22em;line-height:2.05;font-weight:400;letter-spacing:0}
-    .ar-opsi{direction:rtl;text-align:right;font-family:'Amiri','Traditional Arabic','Scheherazade New',serif;font-size:1.12em;line-height:1.9;font-weight:400;letter-spacing:0}
+    .ar-teks{direction:rtl;text-align:right;font-family:'Amiri','Traditional Arabic','Scheherazade New',serif;font-size:1.22em!important;line-height:2.05!important;font-weight:400;letter-spacing:0}
+    .ar-opsi{direction:rtl;text-align:right;font-family:'Amiri','Traditional Arabic','Scheherazade New',serif;font-size:1.12em!important;line-height:1.9!important;font-weight:400;letter-spacing:0}
   </style>
 </head>
 <body class="bg-slate-100 h-[100dvh] overflow-hidden text-slate-800 flex flex-col select-none" x-data="cbtApp()">
