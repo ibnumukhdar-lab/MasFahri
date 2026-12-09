@@ -8,11 +8,14 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
   <style>
     body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
     [x-cloak]{display:none!important}
     .navy{background:#1f3a5f}
+    /* Teks soal Arab: kanan-ke-kiri, font naskh yang lega */
+    .ar-teks{direction:rtl;text-align:right;font-family:'Amiri','Traditional Arabic','Scheherazade New',serif;font-size:1.22em;line-height:2.05;font-weight:400;letter-spacing:0}
+    .ar-opsi{direction:rtl;text-align:right;font-family:'Amiri','Traditional Arabic','Scheherazade New',serif;font-size:1.12em;line-height:1.9;font-weight:400;letter-spacing:0}
   </style>
 </head>
 <body class="bg-slate-100 h-[100dvh] overflow-hidden text-slate-800 flex flex-col select-none" x-data="cbtApp()">
@@ -66,17 +69,23 @@
         </div>
 
         <div class="flex-1 min-h-0 overflow-y-auto pr-1">
-          <p class="text-[14.5px] sm:text-[15.5px] font-semibold text-slate-900 leading-relaxed whitespace-pre-line" x-text="currentQuestion?.teks || ''"></p>
+          <p class="text-[14.5px] sm:text-[15.5px] font-semibold text-slate-900 leading-relaxed whitespace-pre-line"
+             :class="{ 'ar-teks': currentQuestion?.arab }"
+             :dir="currentQuestion?.arab ? 'rtl' : 'ltr'"
+             x-text="currentQuestion?.teks || ''"></p>
 
           <div class="space-y-2 mt-3">
             <template x-for="(teks, huruf) in (currentQuestion?.pilihan || {})" :key="huruf">
               <button type="button" @click="pilih(huruf)"
                       class="w-full px-3 py-2.5 rounded-xl border-2 text-left transition flex items-center gap-3 outline-none cursor-pointer"
-                      :class="kelasOpsi(huruf)">
+                      :class="[kelasOpsi(huruf), currentQuestion?.arab ? 'flex-row-reverse text-right' : '']">
                 <span class="w-7 h-7 rounded-lg font-bold text-[12px] flex items-center justify-center shrink-0 border"
                       :class="answers[currentQuestion.id] === huruf ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-100 text-slate-700 border-slate-200'"
                       x-text="huruf"></span>
-                <span class="text-[13.5px] font-semibold text-slate-800" x-text="teks"></span>
+                <span class="text-[13.5px] font-semibold text-slate-800"
+                      :class="{ 'ar-opsi': currentQuestion?.arab }"
+                      :dir="currentQuestion?.arab ? 'rtl' : 'ltr'"
+                      x-text="teks"></span>
               </button>
             </template>
           </div>

@@ -479,6 +479,8 @@ class SpmbPendaftarController extends Controller
             'id' => $s->id,
             'teks' => $s->teks,
             'pilihan' => $s->pilihan,
+            // Soal berbahasa Arab ditampilkan kanan-ke-kiri dengan font Arab.
+            'arab' => (bool) preg_match('/\p{Arabic}/u', (string) $s->teks),
         ]);
 
         // Sisa paket wajib setelah paket yang sedang dikerjakan ini (untuk arahan setelah submit).
