@@ -36,6 +36,12 @@ Route::get('/undangan/{kode}', [\App\Http\Controllers\UndanganController::class,
 Route::post('/undangan/{kode}', [\App\Http\Controllers\UndanganController::class, 'rsvpKode'])
     ->where('kode', 'gesenta:.*')->middleware('throttle:20,1')->name('undangan.kode.rsvp');
 
+// ---------- FOOTING GESENTA 2026 (voting penampilan favorit) ----------
+Route::get('/footing', [\App\Http\Controllers\FootingController::class, 'index'])->name('footing.index');
+Route::post('/footing', [\App\Http\Controllers\FootingController::class, 'simpan'])->middleware('throttle:15,1')->name('footing.simpan');
+Route::get('/footing/hasil', [\App\Http\Controllers\FootingController::class, 'hasil'])->name('footing.hasil');
+Route::get('/footing/data', [\App\Http\Controllers\FootingController::class, 'data'])->name('footing.data');
+
 // Ikhtisar konfirmasi (khusus pengelola panel) — CSV & cetak.
 Route::middleware('auth')->group(function () {
     Route::get('/kelola/ikhtisar-undangan/ekspor', [\App\Http\Controllers\IkhtisarUndanganController::class, 'ekspor'])->name('undangan.ikhtisar.ekspor');
