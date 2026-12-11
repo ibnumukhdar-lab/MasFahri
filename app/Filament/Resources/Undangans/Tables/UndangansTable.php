@@ -91,6 +91,13 @@ class UndangansTable
                     ->url(fn (Undangan $r) => $r->tautan_wa_umum)
                     ->openUrlInNewTab(),
 
+                Action::make('salin_teks')
+                    ->label('Salin teks undangan')
+                    ->tooltip('Salin teks lengkap (nama, acara, dan tautan) untuk dipaste di WhatsApp')
+                    ->icon('heroicon-o-clipboard-document')
+                    ->color('gray')
+                    ->alpineClickHandler(fn (Undangan $r): string => $r->skripSalinTeks()),
+
                 Action::make('wa')
                     ->label('Kirim WhatsApp')
                     ->icon('heroicon-o-paper-airplane')

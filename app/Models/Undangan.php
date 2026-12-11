@@ -100,6 +100,25 @@ class Undangan extends Model
         return 'https://wa.me/' . $nomor . '?text=' . rawurlencode($this->pesanWa());
     }
 
+    /**
+     * Skrip tombol "Salin teks undangan".
+     * Teks dikirim base64 supaya aman ditempel di atribut HTML (tanda kutip di
+     * pesan tidak merusak x-on:click — pernah merusak seluruh kalimat).
+     */
+    public function skripSalinTeks(): string
+    {
+        $b64 = base64_encode($this->pesanWa());
+
+        return "(function(){"
+            . "var t=new TextDecoder().decode(Uint8Array.from(atob('{$b64}'),function(c){return c.charCodeAt(0);}));"
+            . "function fb(){var a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');"
+            . "a.style.position='fixed';a.style.top='-1000px';document.body.appendChild(a);a.select();"
+            . "try{document.execCommand('copy');}catch(e){}document.body.removeChild(a);}"
+            . "if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).catch(fb);}else{fb();}"
+            . "if(window.FilamentNotification){new FilamentNotification().title('Teks undangan disalin').success().send();}"
+            . "})()";
+    }
+
     /** Tautan "bagikan" WhatsApp tanpa nomor tujuan — panitia memilih kontak sendiri. */
     public function getTautanWaUmumAttribute(): string
     {

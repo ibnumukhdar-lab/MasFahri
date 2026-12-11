@@ -21,6 +21,12 @@ class EditUndangan extends EditRecord
                 ->url(fn () => $this->getRecord()->tautan)
                 ->openUrlInNewTab(),
 
+            Action::make('salin_teks')
+                ->label('Salin teks undangan')
+                ->icon('heroicon-o-clipboard-document')
+                ->color('gray')
+                ->alpineClickHandler(fn (): string => $this->getRecord()->skripSalinTeks()),
+
             Action::make('bagikan')
                 ->label('Bagikan ke WA')
                 ->icon('heroicon-o-share')
