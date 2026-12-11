@@ -74,7 +74,17 @@ class Undangan extends Model
         return url('/undangan/gesenta:' . $this->slug);
     }
 
-    /** Tautan WhatsApp siap kirim (wa.me) — null bila nomor belum diisi. */
+    /** Isi pesan WhatsApp untuk tamu ini (placeholder config sudah diisi). */
+    public function pesanWa(): string
+    {
+        return str_replace(
+            ['{nama}', '{hari}', '{waktu}', '{lokasi}', '{tautan}'],
+            [$this->nama_tamu, config('gesenta.hari'), config('gesenta.waktu'), config('gesenta.lokasi'), $this->tautan],
+            (string) config('gesenta.pesan_wa')
+        );
+    }
+
+    /** Tautan WhatsApp langsung ke nomor tamu — null bila nomor belum diisi. */
     public function getTautanWaAttribute(): ?string
     {
         $nomor = preg_replace('/\D/', '', (string) $this->wa);
@@ -87,13 +97,13 @@ class Undangan extends Model
             $nomor = '62' . substr($nomor, 1);
         }
 
-        $pesan = str_replace(
-            ['{nama}', '{hari}', '{waktu}', '{lokasi}', '{tautan}'],
-            [$this->nama_tamu, config('gesenta.hari'), config('gesenta.waktu'), config('gesenta.lokasi'), $this->tautan],
-            (string) config('gesenta.pesan_wa')
-        );
+        return 'https://wa.me/' . $nomor . '?text=' . rawurlencode($this->pesanWa());
+    }
 
-        return 'https://wa.me/' . $nomor . '?text=' . rawurlencode($pesan);
+    /** Tautan "bagikan" WhatsApp tanpa nomor tujuan — panitia memilih kontak sendiri. */
+    public function getTautanWaUmumAttribute(): string
+    {
+        return 'https://wa.me/?text=' . rawurlencode($this->pesanWa());
     }
 
     public function getStatusLabelAttribute(): string

@@ -83,6 +83,14 @@ class UndangansTable
                     ->label('Tautan aktif'),
             ])
             ->recordActions([
+                Action::make('bagikan')
+                    ->label('Bagikan ke WA')
+                    ->tooltip('Buka WhatsApp dan pilih kontak tujuan')
+                    ->icon('heroicon-o-share')
+                    ->color('success')
+                    ->url(fn (Undangan $r) => $r->tautan_wa_umum)
+                    ->openUrlInNewTab(),
+
                 Action::make('wa')
                     ->label('Kirim WhatsApp')
                     ->icon('heroicon-o-paper-airplane')
