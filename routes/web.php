@@ -26,6 +26,16 @@ Route::get('/ekskul/{ekskul:slug}', [PublicController::class, 'ekskulShow'])->na
 Route::get('/sitemap.xml', [PublicController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [PublicController::class, 'robots']);
 
+// ---------- UNDANGAN GESENTA 2026 (tautan pribadi per tamu) ----------
+// Bentuk yang dipakai di tautan share: /undangan/gesenta:nama-tamu
+// Bentuk kedua tetap dilayani:        /undangan/gesenta/nama-tamu
+Route::get('/undangan/gesenta/{nama}', [\App\Http\Controllers\UndanganController::class, 'tampil'])->name('undangan.tampil');
+Route::post('/undangan/gesenta/{nama}', [\App\Http\Controllers\UndanganController::class, 'rsvp'])->middleware('throttle:20,1')->name('undangan.rsvp');
+Route::get('/undangan/{kode}', [\App\Http\Controllers\UndanganController::class, 'tampilKode'])
+    ->where('kode', 'gesenta:.*')->name('undangan.kode');
+Route::post('/undangan/{kode}', [\App\Http\Controllers\UndanganController::class, 'rsvpKode'])
+    ->where('kode', 'gesenta:.*')->middleware('throttle:20,1')->name('undangan.kode.rsvp');
+
 // ---------- SPMB ----------
 Route::get('/spmb', [SpmbController::class, 'index'])->name('spmb');
 Route::post('/spmb', [SpmbController::class, 'simpan'])->middleware('throttle:10,1')->name('spmb.simpan');

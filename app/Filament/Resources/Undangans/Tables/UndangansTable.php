@@ -1,0 +1,103 @@
+<?php
+
+namespace App\Filament\Resources\Undangans\Tables;
+
+use App\Models\Undangan;
+use Filament\Actions\Action;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
+use Filament\Tables\Table;
+
+class UndangansTable
+{
+    public static function configure(Table $table): Table
+    {
+        return $table
+            ->defaultSort('nama_tamu')
+            ->columns([
+                TextColumn::make('nama_tamu')
+                    ->label('Nama tamu')
+                    ->searchable()
+                    ->sortable()
+                    ->weight('bold')
+                    ->description(fn (Undangan $r) => $r->keterangan),
+
+                TextColumn::make('tautan')
+                    ->label('Tautan undangan')
+                    ->copyable()
+                    ->copyableState(fn (Undangan $r) => $r->tautan)
+                    ->copyMessage('Tautan disalin')
+                    ->copyMessageDuration(2500)
+                    ->limit(46)
+                    ->url(fn (Undangan $r) => $r->tautan, shouldOpenInNewTab: true)
+                    ->color('primary'),
+
+                TextColumn::make('kategori')
+                    ->label('Kategori')
+                    ->formatStateUsing(fn ($state) => Undangan::KATEGORI[$state] ?? '—')
+                    ->badge()
+                    ->color('gray')
+                    ->toggleable(),
+
+                TextColumn::make('status_hadir')
+                    ->label('Konfirmasi')
+                    ->formatStateUsing(fn (Undangan $r) => $r->status_label)
+                    ->badge()
+                    ->color(fn (string $state) => match ($state) {
+                        'hadir' => 'success',
+                        'tidak' => 'danger',
+                        default => 'gray',
+                    }),
+
+                TextColumn::make('jumlah_hadir')
+                    ->label('Hadir')
+                    ->alignCenter()
+                    ->placeholder('—')
+                    ->toggleable(),
+
+                TextColumn::make('dibuka')
+                    ->label('Dibuka')
+                    ->alignCenter()
+                    ->sortable()
+                    ->badge()
+                    ->color(fn ($state) => $state > 0 ? 'info' : 'gray'),
+
+                IconColumn::make('aktif')
+                    ->label('Aktif')
+                    ->boolean(),
+            ])
+            ->filters([
+                SelectFilter::make('status_hadir')
+                    ->label('Konfirmasi')
+                    ->options(Undangan::STATUS),
+                SelectFilter::make('kategori')
+                    ->label('Kategori')
+                    ->options(Undangan::KATEGORI),
+                TernaryFilter::make('aktif')
+                    ->label('Tautan aktif'),
+            ])
+            ->recordActions([
+                Action::make('wa')
+                    ->label('Kirim WhatsApp')
+                    ->icon('heroicon-o-paper-airplane')
+                    ->color('success')
+                    ->url(fn (Undangan $r) => $r->tautan_wa)
+                    ->openUrlInNewTab()
+                    ->visible(fn (Undangan $r) => filled($r->tautan_wa)),
+
+                EditAction::make(),
+                DeleteAction::make(),
+            ])
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
+                ]),
+            ]);
+    }
+}
