@@ -45,6 +45,19 @@ class UndangansTable
                     ->color('gray')
                     ->toggleable(),
 
+                TextColumn::make('jenis')
+                    ->label('Jenis tautan')
+                    ->badge()
+                    ->state(fn (Undangan $r) => ($r->kategori === 'guru') ? 'Umum (guru)' : 'Pribadi')
+                    ->color(fn (string $state) => $state === 'Pribadi' ? 'gray' : 'info'),
+
+                TextColumn::make('konfirmasis_count')
+                    ->counts('konfirmasis')
+                    ->label('Konfirmasi')
+                    ->alignCenter()
+                    ->badge()
+                    ->color(fn ($state) => $state > 0 ? 'success' : 'gray'),
+
                 TextColumn::make('status_hadir')
                     ->label('Konfirmasi')
                     ->formatStateUsing(fn (Undangan $r) => $r->status_label)

@@ -18,6 +18,7 @@ class Undangan extends Model
 
     protected $casts = [
         'aktif'        => 'boolean',
+        'umum'         => 'boolean',
         'dibuka'       => 'integer',
         'dibuka_pada'  => 'datetime',
         'jumlah_orang' => 'integer',
@@ -44,6 +45,12 @@ class Undangan extends Model
             if (blank($u->slug)) {
                 $u->slug = self::slugUnik((string) $u->nama_tamu);
             }
+        });
+
+        // Kategori Guru/Pegawai = tautan umum (banyak pengisi). Kolom `umum`
+        // disimpan sebagai cermin kategori supaya konsisten di semua tempat.
+        static::saving(function (self $u) {
+            $u->umum = $u->kategori === 'guru';
         });
 
         static::updating(function (self $u) {
@@ -128,6 +135,32 @@ class Undangan extends Model
     public function getStatusLabelAttribute(): string
     {
         return self::STATUS[$this->status_hadir] ?? self::STATUS['belum'];
+    }
+
+    /**
+     * Apakah tautan ini diisi banyak orang (butuh nama + unit pengisi)?
+     * Berlaku untuk KATEGORI GURU/PEGAWAI (satu tautan dipakai banyak orang);
+     * `umum` tetap dipertahankan sebagai penanda teknis/ cadangan.
+     */
+    public function butuhDataPengisi(): bool
+    {
+        return $this->kategori === 'guru' || (bool) $this->umum;
+    }
+
+    public function konfirmasis()
+    {
+        return $this->hasMany(UndanganKonfirmasi::class, 'undangan_id');
+    }
+
+    /** Ringkasan konfirmasi untuk halaman publik (tanpa nama). */
+    public function jumlahHadir(): int
+    {
+        return (int) $this->konfirmasis()->where('status_hadir', 'hadir')->count();
+    }
+
+    public function jumlahOrangHadir(): int
+    {
+        return (int) $this->konfirmasis()->where('status_hadir', 'hadir')->sum('jumlah_hadir');
     }
 
     public function scopeAktif($q)

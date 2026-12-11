@@ -36,6 +36,12 @@ Route::get('/undangan/{kode}', [\App\Http\Controllers\UndanganController::class,
 Route::post('/undangan/{kode}', [\App\Http\Controllers\UndanganController::class, 'rsvpKode'])
     ->where('kode', 'gesenta:.*')->middleware('throttle:20,1')->name('undangan.kode.rsvp');
 
+// Ikhtisar konfirmasi (khusus pengelola panel) — CSV & cetak.
+Route::middleware('auth')->group(function () {
+    Route::get('/kelola/ikhtisar-undangan/ekspor', [\App\Http\Controllers\IkhtisarUndanganController::class, 'ekspor'])->name('undangan.ikhtisar.ekspor');
+    Route::get('/kelola/ikhtisar-undangan/cetak', [\App\Http\Controllers\IkhtisarUndanganController::class, 'cetak'])->name('undangan.ikhtisar.cetak');
+});
+
 // ---------- SPMB ----------
 Route::get('/spmb', [SpmbController::class, 'index'])->name('spmb');
 Route::post('/spmb', [SpmbController::class, 'simpan'])->middleware('throttle:10,1')->name('spmb.simpan');

@@ -42,7 +42,9 @@ class UndanganForm
                         Select::make('kategori')
                             ->label('Kategori tamu')
                             ->options(Undangan::KATEGORI)
-                            ->native(false),
+                            ->default('orang_tua')
+                            ->native(false)
+                            ->helperText('Kategori Guru/Pegawai = tautan UMUM: dipakai banyak orang, pengisi wajib menulis nama + memilih unit (KB/TK/SD/SMP Arafah).'),
 
                         TextInput::make('wa')
                             ->label('Nomor WhatsApp (opsional)')

@@ -58,9 +58,16 @@
 
             <div class="kartu" style="padding: 26px 24px;">
                 <p style="margin: 0; font-size: 11.5px; font-weight: 700; letter-spacing: .2em; color: #8A6D1F">KEPADA YTH.</p>
-                <p style="margin: 10px 0 0; font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: clamp(24px, 6vw, 32px); line-height: 1.2">{{ $tamu->nama_tamu }}</p>
-                @if($tamu->keterangan)
-                    <p style="margin: 8px 0 0; font-size: 13.5px; color: #4E5F55">{{ $tamu->keterangan }}</p>
+                @if($tamu->butuhDataPengisi())
+                    <p style="margin: 10px 0 0; font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: clamp(23px, 5.6vw, 30px); line-height: 1.25">{{ $tamu->nama_tamu }}</p>
+                    @if($tamu->keterangan)
+                        <p style="margin: 8px 0 0; font-size: 13.5px; color: #4E5F55">{{ $tamu->keterangan }}</p>
+                    @endif
+                @else
+                    <p style="margin: 10px 0 0; font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: clamp(24px, 6vw, 32px); line-height: 1.2">{{ $tamu->nama_tamu }}</p>
+                    @if($tamu->keterangan)
+                        <p style="margin: 8px 0 0; font-size: 13.5px; color: #4E5F55">{{ $tamu->keterangan }}</p>
+                    @endif
                 @endif
                 <p style="margin: 10px 0 0; font-size: 13px; color: #8A6D1F">di Tempat</p>
             </div>
@@ -127,6 +134,13 @@
                 <div style="margin: 0 0 18px; padding: 14px 16px; border-radius: 12px; background: #E9F7EC; border: 1.5px solid #7CC48A; color: #14532D; font-size: 13.5px; font-weight: 600">{{ $sukses }}</div>
             @endif
 
+            @if($tamu->butuhDataPengisi())
+                <p style="margin: 0 0 16px; text-align: center; font-size: 13px; color: #CFC6A8">
+                    <strong style="color: #E9CF7E">{{ $hadir }} orang</strong> sudah mengonfirmasi hadir
+                    @if($orang > 0) · total {{ $orang }} orang @endif
+                </p>
+            @endif
+
             @if($tamu->sudahKonfirmasi())
                 <p style="margin: 0 0 16px; text-align: center; font-size: 13px; color: #CFC6A8">
                     Konfirmasi tersimpan:
@@ -139,6 +153,29 @@
 
             <form method="POST" action="{{ url('/undangan/gesenta:' . $tamu->slug) }}" style="background: #FBF6E9; color: #0B3A22; border: 2px solid #D4B45A; border-radius: 18px; padding: 22px 20px;">
                 @csrf
+
+                @if($tamu->butuhDataPengisi())
+                    <div style="margin-bottom: 14px;">
+                        <label style="display: block;">
+                            <span style="display: block; margin-bottom: 6px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #8A6D1F">Nama lengkap <span style="color:#9F1239">*</span></span>
+                            <input type="text" name="nama" required maxlength="120" value="{{ old('nama') }}" placeholder="Contoh: Rina Wulandari, S.Pd." style="width: 100%; box-sizing: border-box; padding: 12px 14px; border: 1.5px solid #C9BE9B; border-radius: 12px; font-size: 15px; font-family: inherit;">
+                        </label>
+                        @error('nama')<p style="margin: 6px 0 0; color: #9F1239; font-size: 12.5px; font-weight: 600">{{ $message }}</p>@enderror
+                    </div>
+
+                    <div style="margin-bottom: 16px;">
+                        <label style="display: block;">
+                            <span style="display: block; margin-bottom: 6px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #8A6D1F">Unit <span style="color:#9F1239">*</span></span>
+                            <select name="unit" required style="width: 100%; box-sizing: border-box; padding: 12px 14px; border: 1.5px solid #C9BE9B; border-radius: 12px; font-size: 15px; font-family: inherit; background: #fff; color: #0B3A22;">
+                                <option value="">— pilih unit —</option>
+                                @foreach($unit as $kunci => $label)
+                                    <option value="{{ $kunci }}" @selected(old('unit') === $kunci)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                        @error('unit')<p style="margin: 6px 0 0; color: #9F1239; font-size: 12.5px; font-weight: 600">{{ $message }}</p>@enderror
+                    </div>
+                @endif
 
                 <div style="display: grid; gap: 10px; grid-template-columns: 1fr 1fr;">
                     <label style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1.5px solid #C9BE9B; border-radius: 12px; cursor: pointer; font-weight: 700; font-size: 14px;">
