@@ -6,8 +6,8 @@ use App\Filament\Resources\SpmbGelombangs\SpmbGelombangResource;
 use App\Models\SpmbJadwalTes;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
@@ -20,32 +20,31 @@ class EditSpmbGelombang extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            // Tombol cepat: tambah SATU jadwal tanpa harus menggulir ke bagian bawah.
-            Action::make('tambahJadwal')
+            // SATU tombol, satu konsep: pilih TANGGAL, centang tes yang
+            // dilaksanakan hari itu. Tidak ada lagi menambah jenis satu per satu.
+            Action::make('tambahHariTes')
                 ->label('Tambah jadwal tes')
                 ->icon('heroicon-o-calendar-days')
                 ->color('success')
-                ->modalHeading('Tambah jadwal tes')
-                ->modalDescription('Menambah satu tahapan pada tanggal tertentu. Untuk beberapa tahapan sekaligus pada satu hari, gunakan tombol “Atur hari tes” di bagian “Hari tes & tahapannya” di bawah halaman ini.')
-                ->modalSubmitActionLabel('Simpan jadwal')
+                ->modalHeading('Tambah hari tes')
+                ->modalDescription('Pilih tanggalnya, lalu centang tes apa saja yang dilaksanakan pada hari itu. Satu tanggal boleh berisi beberapa tes sekaligus.')
+                ->modalSubmitActionLabel('Simpan hari tes')
                 ->schema([
-                    Select::make('jenis')
-                        ->label('Tahapan')
-                        ->options(SpmbJadwalTes::JENIS)
-                        ->default('akademik')
-                        ->required()
-                        ->native(false),
-
-                    TextInput::make('nama')
-                        ->label('Nama kegiatan')
-                        ->placeholder('Tes Potensi Akademik & Minat Bakat')
-                        ->required()
-                        ->maxLength(120),
-
                     DatePicker::make('tanggal')
-                        ->label('Tanggal (hari tes)')
+                        ->label('Tanggal hari tes')
                         ->native(false)
                         ->displayFormat('d F Y')
+                        ->required(),
+
+                    CheckboxList::make('tahapan')
+                        ->label('Tes yang dilaksanakan hari itu')
+                        ->options([
+                            'akademik' => 'Tes akademik (CBT)',
+                            'btq' => "Baca Tulis Al-Qur'an",
+                            'wawancara' => 'Wawancara minat & bakat',
+                        ])
+                        ->default(['akademik', 'btq', 'wawancara'])
+                        ->columns(1)
                         ->required(),
 
                     TextInput::make('tempat')
@@ -54,26 +53,22 @@ class EditSpmbGelombang extends EditRecord
                         ->maxLength(120),
 
                     Toggle::make('aktif')
-                        ->label('Tampilkan di situs')
+                        ->label('Langsung tampilkan di situs')
                         ->default(true)
                         ->inline(false),
                 ])
                 ->action(function (array $data): void {
-                    $urut = (int) ($this->record->jadwalTes()->max('urut') ?? 0) + 1;
-
-                    SpmbJadwalTes::create([
-                        'gelombang_id' => $this->record->id,
-                        'jenis'        => $data['jenis'],
-                        'nama'         => $data['nama'],
-                        'tanggal'      => $data['tanggal'],
-                        'tempat'       => $data['tempat'] ?: null,
-                        'aktif'        => (bool) ($data['aktif'] ?? true),
-                        'urut'         => $urut,
-                    ]);
+                    $hasil = SpmbJadwalTes::simpanHariTes(
+                        $this->record,
+                        $data['tanggal'],
+                        array_values($data['tahapan'] ?? []),
+                        $data['tempat'] ?: null,
+                        (bool) ($data['aktif'] ?? true),
+                    );
 
                     Notification::make()
-                        ->title('Jadwal tes ditambahkan')
-                        ->body($data['nama'] . ' · ' . $data['tanggal'])
+                        ->title('Hari tes disimpan')
+                        ->body("Tanggal {$data['tanggal']}: {$hasil['dibuat']} tes baru, {$hasil['diperbarui']} diperbarui, {$hasil['dicabut']} dicabut.")
                         ->success()
                         ->send();
                 }),

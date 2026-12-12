@@ -32,6 +32,86 @@ class SpmbJadwalTes extends Model
         'urut' => 'integer',
     ];
 
+    /** Nama baku tiap tahapan saat dibuat otomatis. */
+    public const NAMA = [
+        'akademik' => 'Tes Potensi Akademik & Minat Bakat',
+        'btq' => "Baca Tulis Al-Qur'an",
+        'wawancara' => 'Wawancara minat & bakat',
+        'lain' => 'Kegiatan lain',
+    ];
+
+    public const KETERANGAN = [
+        'akademik' => 'Dikerjakan daring (CBT) di perangkat masing-masing.',
+        'btq' => 'Praktik membaca, menulis, dan hafalan bersama penguji.',
+        'wawancara' => 'Wawancara bersama pendidik.',
+        'lain' => null,
+    ];
+
+    public const URUT = ['akademik' => 1, 'btq' => 2, 'wawancara' => 3, 'lain' => 4];
+
+    /**
+     * SIMPAN SATU HARI TES: tanggal + centang tahapan yang dilaksanakan.
+     * Dipakai tombol di kepala halaman gelombang DAN di daftar hari tes —
+     * satu sumber logika supaya hasilnya selalu sama.
+     *
+     * @param  array<int,string>  $jenis
+     * @return array{dibuat:int,diperbarui:int,dicabut:int}
+     */
+    public static function simpanHariTes(SpmbGelombang $gelombang, string $tanggal, array $jenis, ?string $tempat = null, bool $aktif = true): array
+    {
+        $pilih = collect($jenis);
+        $ada = $gelombang->jadwalTes()->whereDate('tanggal', $tanggal)->get()->keyBy('jenis');
+        $dibuat = 0;
+        $diperbarui = 0;
+        $dicabut = 0;
+
+        foreach ($pilih as $j) {
+            $baris = $ada[$j] ?? null;
+
+            if ($baris) {
+                $baris->update([
+                    'aktif'      => $aktif,
+                    'tempat'     => $tempat ?: $baris->tempat,
+                    'jam_mulai'  => null,
+                    'jam_selesai' => null,
+                ]);
+                $diperbarui++;
+
+                continue;
+            }
+
+            $gelombang->jadwalTes()->create([
+                'jenis'      => $j,
+                'nama'       => self::NAMA[$j] ?? ucfirst($j),
+                'tanggal'    => $tanggal,
+                'jam_mulai'  => null,
+                'jam_selesai' => null,
+                'tempat'     => $tempat ?: null,
+                'keterangan' => self::KETERANGAN[$j] ?? null,
+                'urut'       => self::URUT[$j] ?? 9,
+                'aktif'      => $aktif,
+            ]);
+            $dibuat++;
+        }
+
+        // Tahapan yang tidak dicentang: hapus bila belum dipakai paket,
+        // kalau sudah tertaut paket cukup dinonaktifkan (riwayat aman).
+        foreach ($ada as $j => $baris) {
+            if ($pilih->contains($j)) {
+                continue;
+            }
+
+            if ($baris->paket()->exists()) {
+                $baris->update(['aktif' => false]);
+            } else {
+                $baris->delete();
+            }
+            $dicabut++;
+        }
+
+        return compact('dibuat', 'diperbarui', 'dicabut');
+    }
+
     protected static function booted(): void
     {
         $bersihkan = fn () => \App\Models\Registration::lupakanCacheJadwal();

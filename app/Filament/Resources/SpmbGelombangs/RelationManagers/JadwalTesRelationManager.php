@@ -5,7 +5,6 @@ namespace App\Filament\Resources\SpmbGelombangs\RelationManagers;
 use App\Models\SpmbJadwalTes;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
-use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -40,23 +39,6 @@ class JadwalTesRelationManager extends RelationManager
     protected static ?string $modelLabel = 'Tahapan tes';
 
     protected static ?string $pluralModelLabel = 'Tahapan tes';
-
-    /** Nama baku tiap tahapan saat dibuat otomatis. */
-    private const NAMA = [
-        'akademik' => 'Tes Potensi Akademik & Minat Bakat',
-        'btq' => "Baca Tulis Al-Qur'an",
-        'wawancara' => 'Wawancara minat & bakat',
-        'lain' => 'Kegiatan lain',
-    ];
-
-    private const KETERANGAN = [
-        'akademik' => 'Dikerjakan daring (CBT) di perangkat masing-masing.',
-        'btq' => 'Praktik membaca, menulis, dan hafalan bersama penguji.',
-        'wawancara' => 'Wawancara bersama pendidik.',
-        'lain' => null,
-    ];
-
-    private const URUT = ['akademik' => 1, 'btq' => 2, 'wawancara' => 3, 'lain' => 4];
 
     public function form(Schema $schema): Schema
     {
@@ -144,7 +126,7 @@ class JadwalTesRelationManager extends RelationManager
             ])
             ->headerActions([
                 Action::make('aturHariTes')
-                    ->label('Atur hari tes')
+                    ->label('Tambah / atur hari tes')
                     ->icon('heroicon-o-calendar-days')
                     ->color('primary')
                     ->modalHeading('Atur hari tes')
@@ -179,71 +161,21 @@ class JadwalTesRelationManager extends RelationManager
                             ->inline(false),
                     ])
                     ->action(function (array $data): void {
-                        $owner = $this->getOwnerRecord();
-                        $tanggal = $data['tanggal'];
-                        $pilih = collect($data['tahapan'] ?? []);
-                        $aktif = (bool) ($data['aktif'] ?? true);
-
-                        $ada = $owner->jadwalTes()->whereDate('tanggal', $tanggal)->get()->keyBy('jenis');
-
-                        $dibuat = 0;
-                        $diaktifkan = 0;
-                        $dicabut = 0;
-
-                        foreach ($pilih as $jenis) {
-                            $baris = $ada[$jenis] ?? null;
-
-                            if ($baris) {
-                                $baris->update([
-                                    'aktif' => $aktif,
-                                    'tempat' => $data['tempat'] ?: $baris->tempat,
-                                    // Jam tidak dipakai lagi — kosongkan bila data lama masih menyimpannya.
-                                    'jam_mulai' => null,
-                                    'jam_selesai' => null,
-                                ]);
-                                $diaktifkan++;
-
-                                continue;
-                            }
-
-                            $owner->jadwalTes()->create([
-                                'jenis' => $jenis,
-                                'nama' => self::NAMA[$jenis] ?? ucfirst($jenis),
-                                'tanggal' => $tanggal,
-                                'jam_mulai' => null,
-                                'jam_selesai' => null,
-                                'tempat' => $data['tempat'] ?: null,
-                                'keterangan' => self::KETERANGAN[$jenis] ?? null,
-                                'urut' => self::URUT[$jenis] ?? 9,
-                                'aktif' => $aktif,
-                            ]);
-                            $dibuat++;
-                        }
-
-                        // Tahapan yang TIDAK dicentang: hapus bila belum dipakai paket,
-                        // kalau sudah tertaut paket cukup dinonaktifkan (riwayat aman).
-                        foreach ($ada as $jenis => $baris) {
-                            if ($pilih->contains($jenis)) {
-                                continue;
-                            }
-
-                            if ($baris->paket()->exists()) {
-                                $baris->update(['aktif' => false]);
-                            } else {
-                                $baris->delete();
-                            }
-                            $dicabut++;
-                        }
+                        $hasil = SpmbJadwalTes::simpanHariTes(
+                            $this->getOwnerRecord(),
+                            $data['tanggal'],
+                            array_values($data['tahapan'] ?? []),
+                            $data['tempat'] ?: null,
+                            (bool) ($data['aktif'] ?? true),
+                        );
 
                         Notification::make()
                             ->title('Hari tes disimpan')
-                            ->body("Tanggal {$tanggal}: {$dibuat} tahapan baru, {$diaktifkan} diperbarui, {$dicabut} dicabut. Tanpa jam — seluruh tahapan bisa dilakukan sepanjang hari itu.")
+                            ->body("Tanggal {$data['tanggal']}: {$hasil['dibuat']} tahapan baru, {$hasil['diperbarui']} diperbarui, {$hasil['dicabut']} dicabut. Tanpa jam — seluruh tahapan bisa dilakukan sepanjang hari itu.")
                             ->success()
                             ->send();
                     }),
 
-                CreateAction::make()
-                    ->label('Tambah satu tahapan'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
