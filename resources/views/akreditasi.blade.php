@@ -11,13 +11,15 @@
   .ak-wrap{max-width:1080px;margin:0 auto;padding:0 20px}
   .ak-hero{position:relative;overflow:hidden;background:linear-gradient(138deg,#24457a 0%,#1f3a5f 46%,#152847 100%);color:#fff}
   .ak-hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.12) 1px,transparent 1.4px);background-size:23px 23px;pointer-events:none}
-  .ak-hero-dalam{position:relative;padding:38px 0 36px}
-  @media (min-width:768px){.ak-hero-dalam{padding:52px 0 46px}}
+  .ak-hero-dalam{position:relative;padding-top:36px;padding-bottom:34px}
+  @media (min-width:768px){.ak-hero-dalam{padding-top:52px;padding-bottom:46px}}
   .ak-kicker{display:inline-flex;align-items:center;gap:9px;font-family:'Manrope',system-ui,sans-serif;font-size:11.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#fdd100;margin:0 0 10px}
   .ak-kicker::before{content:"";width:24px;height:3px;border-radius:3px;background:#fdd100}
   .ak h1{font-family:'Manrope',system-ui,sans-serif;font-size:28px;line-height:1.12;font-weight:800;letter-spacing:-.025em;color:#fff;margin:0 0 16px}
   @media (min-width:768px){.ak h1{font-size:40px}}
   .ak h1 em{font-style:normal;color:#fdd100}
+  .ak-angka{white-space:nowrap}
+  @media (max-width:640px){.ak-dot{display:none}.ak-angka{display:block}}
   .ak-lencana{display:flex;flex-wrap:wrap;gap:8px}
   .ak-lencana span{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.08);font-size:12px;font-weight:600;color:rgba(255,255,255,.92)}
   .ak-lencana b{color:#fdd100;font-weight:800}
@@ -49,7 +51,7 @@
   <section class="ak-hero">
     <div class="ak-wrap ak-hero-dalam">
       <p class="ak-kicker">Akreditasi · BAN-S/M</p>
-      <h1>Terakreditasi <em>A (Unggul)</em> · Nilai 91</h1>
+      <h1>Terakreditasi <em>A (Unggul)</em><span class="ak-dot"> · </span><span class="ak-angka">Nilai 91</span></h1>
       <div class="ak-lencana">
         <span>No. Sertifikat <b>62.22.00009</b></span>
         <span>NPSN <b>69991993</b></span>
