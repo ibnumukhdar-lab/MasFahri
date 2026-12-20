@@ -21,6 +21,7 @@ Route::get('/berita', [PublicController::class, 'berita'])->name('berita');
 Route::get('/berita/{post:slug}', [PublicController::class, 'beritaShow'])->name('berita.show');
 Route::get('/galeri', [PublicController::class, 'galeri'])->name('galeri');
 Route::get('/toolsguru', [PublicController::class, 'toolsguru'])->name('toolsguru');
+Route::get('/akreditasi', [PublicController::class, 'akreditasi'])->name('akreditasi');
 Route::get('/ekskul', [PublicController::class, 'ekskul'])->name('ekskul');
 Route::get('/ekskul/{ekskul:slug}', [PublicController::class, 'ekskulShow'])->name('ekskul.show');
 Route::get('/sitemap.xml', [PublicController::class, 'sitemap'])->name('sitemap');

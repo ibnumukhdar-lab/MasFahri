@@ -84,6 +84,11 @@
     letter-spacing:-.03em;margin:14px auto 0;max-width:22ch}
   @media (min-width:768px){.ld-hero h1{font-size:52px;max-width:26ch}}
   .ld-hero p{color:rgba(255,255,255,.88);font-size:14.5px;margin:16px auto 0;max-width:60ch;line-height:1.75}
+  .ld-akre{display:inline-flex;align-items:center;gap:7px;margin:18px auto 0;padding:7px 13px;border-radius:999px;
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.32);color:#fff;font-size:12px;font-weight:700;
+    letter-spacing:.01em;text-decoration:none;backdrop-filter:blur(3px)}
+  .ld-akre:hover{background:rgba(255,255,255,.2);border-color:#fdd100}
+  .ld-akre svg{color:#fdd100;flex:none}
   @media (min-width:768px){.ld-hero p{font-size:16px}}
   .ld-tombol-baris{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;justify-content:center}
   .ld-tombol{font-family:'Manrope',system-ui,sans-serif;font-size:14.5px;font-weight:800;padding:16px 26px;
@@ -166,6 +171,10 @@
         <p>{!! $hero->teks !!}</p>
       @endif
       <div class="ld-tombol-baris">
+      <a class="ld-akre" href="{{ route('akreditasi') }}">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Z"/><path d="m9 12 2.2 2.2L15 10"/></svg>
+        Terakreditasi A (Unggul) · Nilai 91
+      </a>
         @if ($videoId)
           <button type="button" class="ld-tombol ld-tombol--emas" data-buka-video>▶ Tonton Video Profil</button>
         @endif

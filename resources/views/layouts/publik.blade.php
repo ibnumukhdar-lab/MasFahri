@@ -106,12 +106,13 @@
       <img src="/media/logo/logo-96.png" alt="Logo SMA IT Arafah" width="52" height="52" class="mb-3 object-contain" style="width:52px;height:52px">
       <p class="font-extrabold mb-2">{{ \App\Models\Setting::ambil('nama_sekolah', 'SMA IT Arafah Boarding School') }}</p>
       <p class="text-[13px] leading-relaxed text-white/85">{{ \App\Models\Setting::ambil('alamat', 'Jalan Setia Usaha No. 4, Sampit — Kabupaten Kotawaringin Timur') }}</p>
-      <p class="text-[13px] mt-3 text-white/85">Berdiri 2019 · Terakreditasi A</p>
+      <p class="text-[13px] mt-3 text-white/85">Berdiri 2019 · <a href="{{ route('akreditasi') }}" class="hover:text-white" style="text-decoration:underline;text-underline-offset:3px">Terakreditasi A (Unggul)</a></p>
     </div>
     <div class="text-[13px]">
       <p class="font-semibold mb-3">Halaman</p>
       <div class="grid grid-cols-2 gap-y-2 text-white/90">
         <a href="{{ route('halaman', 'tentang-sma-it-arafah') }}" class="hover:text-white">Tentang</a>
+        <a href="{{ route('akreditasi') }}" class="hover:text-white">Akreditasi</a>
         <a href="{{ route('halaman', 'kurikulum') }}" class="hover:text-white">Kurikulum</a>
         <a href="{{ route('halaman', 'tahfizh') }}" class="hover:text-white">Tahfizh</a>
         <a href="{{ route('halaman', 'diniyah') }}" class="hover:text-white">Diniyah</a>

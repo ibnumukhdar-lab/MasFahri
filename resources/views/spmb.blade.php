@@ -53,7 +53,7 @@
       <a href="#syarat" style="border:1px solid rgba(255,255,255,.5);color:#fff;font-weight:700;font-size:14.5px;border-radius:13px;padding:14px 24px">Lihat Syarat &amp; Materi Tes</a>
     </div>
     <div class="flex flex-wrap gap-x-6 gap-y-2 mt-9 text-[12px] font-semibold uppercase tracking-wider" style="color:rgba(255,255,255,.62)">
-      <span>✓ Terakreditasi A</span><span>✓ Boarding School</span><span>✓ Tahfizh &amp; Diniyah</span>
+      <a href="{{ route('akreditasi') }}" style="color:inherit;border-bottom:1px dotted rgba(255,255,255,.45)">✓ Terakreditasi A (Unggul)</a><span>✓ Boarding School</span><span>✓ Tahfizh &amp; Diniyah</span>
     </div>
   </div>
 </section>

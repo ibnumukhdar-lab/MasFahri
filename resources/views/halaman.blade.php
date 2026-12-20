@@ -77,9 +77,30 @@
       font-family:'Manrope',system-ui,sans-serif;font-size:13px;font-weight:800}
     .hb-daftar li p{margin:0}
     .hb-daftar li p+p{margin-top:8px}
+    /* kartu akreditasi (halaman Tentang) */
+    .hb-akre{margin-top:30px;padding:18px 20px;border-radius:18px;background:#f7faff;border:1px solid #dbe7f4;
+      display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between}
+    .hb-akre-lb{display:block;font-family:'Manrope',system-ui,sans-serif;font-size:10.5px;font-weight:800;letter-spacing:.16em;
+      text-transform:uppercase;color:#8b98a8}
+    .hb-akre-judul{font-family:'Manrope',system-ui,sans-serif;font-size:18px;font-weight:800;color:#234288;margin:6px 0 4px;line-height:1.25}
+    .hb-akre-judul b{color:#234288}
+    .hb-akre-ket{font-size:12.5px;color:#667282;margin:0}
+    .hb-akre-tautan{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:11px;
+      background:#1f3a5f;color:#fff!important;font-size:12.5px;font-weight:700;border:0!important;text-decoration:none;white-space:nowrap}
+    .hb-akre-tautan:hover{background:#152847}
   </style>
   <div class="hb-isi">
     {!! $isi !!}
+    @if ($page->slug === 'tentang-sma-it-arafah')
+      <div class="hb-akre">
+        <div>
+          <span class="hb-akre-lb">Akreditasi BAN-S/M</span>
+          <p class="hb-akre-judul">Terakreditasi <b>A (Unggul)</b> · Nilai 91</p>
+          <p class="hb-akre-ket">Sesuai Keputusan BAN-S/M Nomor 550/BAN-SM/SK-2022 tanggal 28 April 2022.</p>
+        </div>
+        <a href="{{ route('akreditasi') }}" class="hb-akre-tautan">Lihat sertifikat &amp; rincian →</a>
+      </div>
+    @endif
   </div>
 </section>
 @endsection

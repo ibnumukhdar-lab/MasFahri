@@ -108,6 +108,12 @@ class PublicController extends Controller
         ]);
     }
 
+    /** Halaman akreditasi: sertifikat & rincian penetapan BAN-S/M. */
+    public function akreditasi()
+    {
+        return view('akreditasi');
+    }
+
     /** Halaman statis hasil impor WordPress (tentang, visi, kurikulum, tahfizh, diniyah, ...). */
     public function halaman(string $slug)
     {
@@ -243,6 +249,7 @@ class PublicController extends Controller
             route('galeri') => '0.7',
             route('ekskul') => '0.7',
             route('toolsguru') => '0.6',
+            route('akreditasi') => '0.8',
         ];
         foreach ($tetap as $lokasi => $prioritas) {
             $tambah($lokasi, null, $prioritas);
