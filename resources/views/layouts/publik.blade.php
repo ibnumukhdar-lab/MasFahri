@@ -127,6 +127,8 @@
       <div class="space-y-2 text-white/90">
         <a href="{{ route('spmb') }}" class="block hover:text-white">Pendaftaran Murid Baru (SPMB)</a>
         <a href="{{ route('kelulusan') }}" class="block hover:text-white">Pengumuman Kelulusan</a>
+        <a href="https://siakad.smaitarafah.sch.id/ortu" target="_blank" rel="noopener" class="block hover:text-white">Portal Orang Tua</a>
+        <a href="https://siakad.smaitarafah.sch.id/ortu/panduan" target="_blank" rel="noopener" class="block hover:text-white">Panduan Login Orang Tua</a>
         <a href="{{ route('toolsguru') }}" class="block hover:text-white">Tools Guru</a>
         <a href="{{ route('login') }}" class="block hover:text-white">Masuk / Login</a>
       </div>
