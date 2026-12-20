@@ -8,11 +8,12 @@
   @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap');
 
   .ak{font-family:'DM Sans',system-ui,sans-serif;color:#3d5670;line-height:1.65}
-  .ak-wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .ak-wrap{max-width:1080px;margin:0 auto;padding-left:22px;padding-right:22px}
+  @media (min-width:768px){.ak-wrap{padding-left:26px;padding-right:26px}}
   .ak-hero{position:relative;overflow:hidden;background:linear-gradient(138deg,#24457a 0%,#1f3a5f 46%,#152847 100%);color:#fff}
   .ak-hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.12) 1px,transparent 1.4px);background-size:23px 23px;pointer-events:none}
-  .ak-hero-dalam{position:relative;padding-top:36px;padding-bottom:34px}
-  @media (min-width:768px){.ak-hero-dalam{padding-top:52px;padding-bottom:46px}}
+  .ak-hero-dalam{position:relative;padding-top:40px;padding-bottom:36px}
+  @media (min-width:768px){.ak-hero-dalam{padding-top:56px;padding-bottom:50px}}
   .ak-kicker{display:inline-flex;align-items:center;gap:9px;font-family:'Manrope',system-ui,sans-serif;font-size:11.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#fdd100;margin:0 0 10px}
   .ak-kicker::before{content:"";width:24px;height:3px;border-radius:3px;background:#fdd100}
   .ak h1{font-family:'Manrope',system-ui,sans-serif;font-size:28px;line-height:1.12;font-weight:800;letter-spacing:-.025em;color:#fff;margin:0 0 16px}
